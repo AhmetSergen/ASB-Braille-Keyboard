@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">ASB-Braille-Keyboard</string>
+    <string name="app_name">ASB Braille Keyboard</string>
+    <string name="ime_name">ASB Braille Keyboard</string>
 </resources>
