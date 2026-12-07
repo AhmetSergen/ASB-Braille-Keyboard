@@ -1,10 +1,12 @@
 package com.asb.asbkeyboard
 
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
 import com.asb.asbkeyboard.braille.BrailleInterpreter
@@ -85,6 +87,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         view.errorTolerance = settings.errorTolerance
         inputView = view
         updateStatus()
+        updateMic()
     }
 
     /** Never switch to the landscape "extract" editor: the keyboard always uses the whole screen. */
@@ -93,6 +96,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         passwordField = attribute.isPassword()
+        updateMic()
         if (!restarting) {
             discardCell()
             interpreter.reset()
@@ -160,6 +164,44 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         speaker.newAction()
         perform(interpreter.onCell(Indicators.OPTIONS))
         updateStatus()
+    }
+
+    /**
+     * Hands over to the phone's voice typing (for example Google voice typing), like the
+     * microphone key of other keyboards. It is a temporary keyboard: when the person stops
+     * speaking, Android switches back to this one. Nothing is spoken first, so the
+     * microphone does not hear it.
+     */
+    override fun onMicTapped() {
+        commitCell()
+        speaker.newAction()
+        val voice = voiceInput()
+        if (voice == null) {
+            haptics.play(Haptics.Kind.ERROR)
+            speaker.announce(R.string.speak_voice_unavailable)
+            return
+        }
+        val (method, subtype) = voice
+        haptics.play(Haptics.Kind.MODE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            switchInputMethod(method.id, subtype)
+        } else {
+            val token = window.window?.attributes?.token ?: return
+            @Suppress("DEPRECATION")
+            getSystemService(InputMethodManager::class.java)?.setInputMethodAndSubtype(token, method.id, subtype)
+        }
+    }
+
+    /** The first enabled voice typing method, with its voice subtype. */
+    private fun voiceInput(): Pair<InputMethodInfo, InputMethodSubtype>? {
+        val manager = getSystemService(InputMethodManager::class.java) ?: return null
+        for (method in manager.enabledInputMethodList) {
+            if (method.packageName == packageName) continue
+            val subtype = manager.getEnabledInputMethodSubtypeList(method, true)
+                .firstOrNull { it.mode == VOICE_MODE } ?: continue
+            return method to subtype
+        }
+        return null
     }
 
     // endregion
@@ -318,6 +360,12 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         speaker.echoEnabled = newSettings.speech
         haptics.enabled = newSettings.vibration
         inputView?.errorTolerance = newSettings.errorTolerance
+        updateMic()
+    }
+
+    /** No voice typing in password fields: the password would be said out loud. */
+    private fun updateMic() {
+        inputView?.micVisible = settings.micButton && !passwordField
     }
 
     private fun applySubtype(subtype: InputMethodSubtype?) {
@@ -337,6 +385,9 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         }
     }
 }
+
+/** The subtype mode voice typing methods declare (the platform has no constant for it). */
+private const val VOICE_MODE = "voice"
 
 private fun EditorInfo.isPassword(): Boolean {
     val variation = inputType and InputType.TYPE_MASK_VARIATION

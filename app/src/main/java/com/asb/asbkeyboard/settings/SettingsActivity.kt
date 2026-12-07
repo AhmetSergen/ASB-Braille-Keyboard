@@ -193,6 +193,12 @@ private fun SettingsScreen(
                 checked = settings.errorTolerance,
                 onCheckedChange = { on -> onChange { it.copy(errorTolerance = on) } },
             )
+            SwitchRow(
+                title = stringResource(R.string.settings_mic),
+                summary = stringResource(R.string.settings_mic_summary),
+                checked = settings.micButton,
+                onCheckedChange = { on -> onChange { it.copy(micButton = on) } },
+            )
             DelaySlider(
                 delay = settings.typingDelay,
                 onDelayChange = { delay -> onChange { it.copy(typingDelay = delay) } },

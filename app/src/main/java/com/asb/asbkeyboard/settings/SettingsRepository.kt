@@ -31,6 +31,7 @@ class SettingsRepository(context: Context) {
             preferences[VIBRATION] = updated.vibration
             preferences[TYPING_DELAY] = TypingDelay.clamp(updated.typingDelay)
             preferences[ERROR_TOLERANCE] = updated.errorTolerance
+            preferences[MIC_BUTTON] = updated.micButton
         }
     }
 
@@ -41,6 +42,7 @@ class SettingsRepository(context: Context) {
             vibration = this[VIBRATION] ?: defaults.vibration,
             typingDelay = TypingDelay.clamp(this[TYPING_DELAY] ?: defaults.typingDelay),
             errorTolerance = this[ERROR_TOLERANCE] ?: defaults.errorTolerance,
+            micButton = this[MIC_BUTTON] ?: defaults.micButton,
         )
     }
 
@@ -49,5 +51,6 @@ class SettingsRepository(context: Context) {
         val VIBRATION = booleanPreferencesKey("vibration")
         val TYPING_DELAY = intPreferencesKey("typing_delay")
         val ERROR_TOLERANCE = booleanPreferencesKey("error_tolerance")
+        val MIC_BUTTON = booleanPreferencesKey("mic_button")
     }
 }

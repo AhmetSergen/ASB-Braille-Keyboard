@@ -10,6 +10,8 @@ data class KeyboardSettings(
     val typingDelay: Int = TypingDelay.DEFAULT,
     /** Treat touches near a zone border as uncertain (see DotGeometry). Off gives plain six zones. */
     val errorTolerance: Boolean = true,
+    /** Show the voice typing button in the bottom right corner (never in password fields). */
+    val micButton: Boolean = true,
 ) {
     val typingDelayMillis: Long get() = typingDelay * 100L
 }

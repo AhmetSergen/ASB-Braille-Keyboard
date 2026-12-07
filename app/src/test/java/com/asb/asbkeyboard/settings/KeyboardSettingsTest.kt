@@ -13,6 +13,7 @@ class KeyboardSettingsTest {
         assertTrue(settings.speech)
         assertTrue(settings.vibration)
         assertEquals(1000L, settings.typingDelayMillis)
+        assertTrue(settings.micButton)
     }
 
     @Test

@@ -48,6 +48,13 @@ Swipe down to close (hide) the keyboard.<br>
 Any character still being portrayed is typed before the space, Enter or close command.<br>
 Keyboard gives feedback with voice and vibration with each command.<br>
 
+### Voice typing
+
+The microphone button in the bottom right corner starts the phone's voice typing (for example Google voice typing), as on other keyboards. When you stop speaking, the phone switches back to the braille keyboard.<br>
+Only a tap that stays on the button counts: a swipe that starts there is still a swipe, and the button does nothing as part of a touch with several fingers.<br>
+The button is hidden in password fields, so a password is never said out loud. It can be turned off with the "Microphone button" switch on the setup screen.<br>
+If no voice typing is turned on in the phone's keyboard settings, the keyboard says "Voice typing is not turned on".<br>
+
 ### Options
 
 In order to enter the options screen of the keyboard, a braille sign containing all the raised points (123456) must be entered.<br>
@@ -506,6 +513,13 @@ Sola kaydırarak silme işlemi yapılır. Henüz betimlenmekte olan bir karakter
 Aşağı kaydırarak klavye kapatılır (gizlenir).<br>
 Betimlenmekte olan bir karakter varsa boşluk, giriş veya kapatma komutundan önce yazılır.<br>
 Her bir komut ile klavye ses ve titreşim ile geri bildirim verir.<br>
+
+### Sesle yazma
+
+Sağ alt köşedeki mikrofon düğmesi, diğer klavyelerde olduğu gibi telefonun sesle yazma özelliğini (örneğin Google sesle yazma) başlatır. Konuşmayı bitirdiğinizde telefon Braille klavyesine geri döner.<br>
+Yalnızca düğmenin üzerinde kalan bir dokunuş sayılır: oradan başlayan bir kaydırma yine kaydırmadır ve birden fazla parmakla yapılan dokunuşlarda düğme çalışmaz.<br>
+Düğme şifre alanlarında gizlenir; böylece şifre asla yüksek sesle söylenmez. Kurulum ekranındaki "Mikrofon düğmesi" anahtarıyla kapatılabilir.<br>
+Telefonun klavye ayarlarında hiçbir sesle yazma özelliği açık değilse klavye "Sesle yazma açık değil" der.<br>
 
 ### Ayarlar
 

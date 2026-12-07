@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -57,6 +58,9 @@ class BrailleInputView(context: Context) : View(context) {
 
         /** A finger rested without moving for [LONG_HOLD_MILLIS]: the options menu shortcut. */
         fun onLongHold()
+
+        /** The microphone button was tapped: start voice typing. */
+        fun onMicTapped()
     }
 
     enum class Swipe { LEFT, RIGHT, UP, DOWN }
@@ -83,10 +87,19 @@ class BrailleInputView(context: Context) : View(context) {
             }
         }
 
+    /** Whether the microphone button is shown in the bottom right corner, over part of dot 6. */
+    var micVisible = true
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
     private val accessibilityManager = context.getSystemService(AccessibilityManager::class.java)
 
-    /** One finger on the screen. */
-    private class Finger(val down: PointF) {
+    /** One finger on the screen. [onMic]: it went down on the microphone button. */
+    private class Finger(val down: PointF, val onMic: Boolean) {
         val position = PointF(down.x, down.y)
 
         /**
@@ -115,6 +128,16 @@ class BrailleInputView(context: Context) : View(context) {
     private val grid = RectF()
     private val zone = RectF()
 
+    /**
+     * The microphone button: a box fitted into the bottom right corner of the grid, against its
+     * right and bottom edges. Only its top and left sides are drawn, with a rounded corner.
+     */
+    private val micRect = RectF()
+    private val micArc = RectF()
+    private val micFrame = Path()
+    private val micFill = Path()
+    private val micIcon = requireNotNull(ContextCompat.getDrawable(context, R.drawable.ic_mic)).mutate()
+
     private val textColor = ContextCompat.getColor(context, R.color.keyText)
     private val pressedColor = ContextCompat.getColor(context, R.color.keyboard_pressed)
     private val backgroundColor = ContextCompat.getColor(context, R.color.keyboard_background_color)
@@ -125,6 +148,7 @@ class BrailleInputView(context: Context) : View(context) {
         strokeWidth = dp(2f)
     }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = textColor }
+    private val micPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.DEFAULT_BOLD
         textAlign = Paint.Align.CENTER
@@ -165,7 +189,25 @@ class BrailleInputView(context: Context) : View(context) {
             (width - paddingRight).toFloat(),
             (height - paddingBottom).toFloat(),
         )
+        // 72 dp square, smaller on short screens so it never reaches dot 6's label.
+        val side = min(dp(72f), min(grid.width() / 2, grid.height() / 3) * 0.36f)
+        micRect.set(grid.right - side, grid.bottom - side, grid.right, grid.bottom)
+        val corner = side * 0.3f
+        micArc.set(micRect.left, micRect.top, micRect.left + 2 * corner, micRect.top + 2 * corner)
+        // The frame runs up the left side, round the corner and along the top.
+        micFrame.reset()
+        micFrame.moveTo(micRect.left, micRect.bottom)
+        micFrame.lineTo(micRect.left, micRect.top + corner)
+        micFrame.arcTo(micArc, 180f, 90f)
+        micFrame.lineTo(micRect.right, micRect.top)
+        micFill.set(micFrame)
+        micFill.lineTo(micRect.right, micRect.bottom)
+        micFill.close()
     }
+
+    /** The button reaches into the corner, and a little past its frame. */
+    private fun isOnMic(x: Float, y: Float): Boolean =
+        micVisible && x >= micRect.left - dp(6f) && y >= micRect.top - dp(6f)
 
     @SuppressLint("ClickableViewAccessibility") // Taps are braille dots, not clicks; TalkBack is handled in onHoverEvent.
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -198,10 +240,13 @@ class BrailleInputView(context: Context) : View(context) {
                 val index = event.actionIndex
                 val id = event.getPointerId(index)
                 fingers.get(id)?.let(::cancelTimers)
-                val finger = Finger(PointF(event.getX(index), event.getY(index)))
+                val x = event.getX(index)
+                val y = event.getY(index)
+                val finger = Finger(PointF(x, y), onMic = isOnMic(x, y))
                 // A finger joining a touch the long hold has ended is spent too.
                 finger.spent = fingers.isNotEmpty() && fingers.valueAt(0).spent
-                if (!finger.spent) {
+                // A finger on the button neither traces nor opens the options.
+                if (!finger.spent && !finger.onMic) {
                     finger.hold = Runnable { startTrace(finger) }.also { postDelayed(it, holdTime) }
                     finger.longHold = Runnable { longHold() }.also { postDelayed(it, LONG_HOLD_MILLIS) }
                 }
@@ -259,7 +304,11 @@ class BrailleInputView(context: Context) : View(context) {
         val dx = finger.position.x - finger.down.x
         val dy = finger.position.y - finger.down.y
         when {
-            hypot(dx, dy) < swipeDistance() -> listener?.onDotTouched(touchAt(finger.down))
+            hypot(dx, dy) < swipeDistance() -> when {
+                !finger.onMic -> listener?.onDotTouched(touchAt(finger.down))
+                // The button only works on its own, not as part of a several-finger touch.
+                !multiFingerGesture -> listener?.onMicTapped()
+            }
             // A finger that slides during a multi-finger touch is neither a dot nor a command.
             multiFingerGesture -> Unit
             abs(dx) > abs(dy) * DOMINANT_AXIS -> listener?.onSwipe(if (dx > 0) Swipe.RIGHT else Swipe.LEFT)
@@ -341,8 +390,13 @@ class BrailleInputView(context: Context) : View(context) {
 
         val pressed = mutableSetOf<Int>()
         // A tracing finger lights the zone it is in now; any other finger, where it went down.
+        var micPressed = false
         fingers.forEach { _, finger ->
-            if (!finger.spent) pressed += touchAt(if (finger.tracing) finger.position else finger.down).primary
+            when {
+                finger.spent -> Unit
+                finger.onMic -> micPressed = true
+                else -> pressed += touchAt(if (finger.tracing) finger.position else finger.down).primary
+            }
         }
 
         for (column in 0..1) {
@@ -374,6 +428,26 @@ class BrailleInputView(context: Context) : View(context) {
         if (status.isNotEmpty()) {
             canvas.drawText(status, grid.centerX(), grid.top + statusPaint.textSize * 1.5f, statusPaint)
         }
+
+        if (micVisible) drawMic(canvas, micPressed)
+    }
+
+    /** Yellow on black like the rest of the keyboard, turned the other way round while pressed. */
+    private fun drawMic(canvas: Canvas, pressed: Boolean) {
+        micPaint.style = Paint.Style.FILL
+        micPaint.color = if (pressed) textColor else backgroundColor
+        canvas.drawPath(micFill, micPaint)
+        micPaint.style = Paint.Style.STROKE
+        micPaint.strokeWidth = dp(3f)
+        micPaint.color = textColor
+        canvas.drawPath(micFrame, micPaint)
+
+        val half = (micRect.width() * 0.3f).toInt()
+        val cx = micRect.centerX().toInt()
+        val cy = micRect.centerY().toInt()
+        micIcon.setBounds(cx - half, cy - half, cx + half, cy + half)
+        micIcon.setTint(if (pressed) backgroundColor else textColor)
+        micIcon.draw(canvas)
     }
 
     private fun dp(value: Float) =
