@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<input-method xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- The subtype chooses the braille table and the speech language. -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsSwitchingToNextInputMethod="true">
     <subtype
-        android:label="English (US)"
+        android:label="@string/subtype_english"
+        android:languageTag="en-US"
+        android:imeSubtypeLocale="en_US"
         android:imeSubtypeMode="keyboard"
-        />
-
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_turkish"
+        android:languageTag="tr-TR"
+        android:imeSubtypeLocale="tr_TR"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true" />
 </input-method>

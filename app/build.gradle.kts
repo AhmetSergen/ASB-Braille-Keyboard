@@ -35,6 +35,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    bundle {
+        language {
+            // Speech phrases follow the keyboard language, not the phone's, so every
+            // language's strings must be installed.
+            enableSplit = false
+        }
+    }
 }
 
 dependencies {

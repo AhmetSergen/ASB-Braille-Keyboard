@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- High contrast for low-vision users: yellow on black, as in the original keyboard. -->
     <color name="colorPrimary">#000000</color>
-    <color name="colorPrimaryDark">#000000</color>
-    <color name="colorAccent">#FF4081</color>
     <color name="keyText">#FFFF00</color>
     <color name="keyboard_background_color">#000000</color>
-    <color name="keyboard_divider">#000000</color>
+    <color name="keyboard_divider">#333333</color>
     <color name="keyboard_pressed">#FFFFC8</color>
 </resources>

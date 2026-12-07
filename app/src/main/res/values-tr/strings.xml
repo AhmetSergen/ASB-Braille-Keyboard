@@ -1,0 +1,40 @@
+<resources>
+    <!-- Klavye görünümü -->
+    <string name="keyboard_description">Braille klavyesi. Bir Braille karakterinin noktalarına dokunun, sol üst 1 numaralı noktadır. Boşluk için sağa, silmek için sola, giriş için yukarı, kapatmak için aşağı kaydırın.</string>
+    <string name="status_options">Ayarlar</string>
+
+    <!-- Sesli geri bildirim. ^1 seslendirilen karakterle değiştirilir. -->
+    <string name="speak_single_caps">Büyük harf</string>
+    <string name="speak_word_caps">Büyük harf kelime</string>
+    <string name="speak_numbers">Rakam belirteci</string>
+    <string name="speak_letters">Harf belirteci</string>
+    <string name="speak_options_on">Ayarlar menüsü açık</string>
+    <string name="speak_options_off">Ayarlar menüsü kapalı</string>
+    <string name="speak_speech_on">Seslendirme açık</string>
+    <string name="speak_speech_off">Seslendirme kapalı</string>
+    <string name="speak_vibration_on">Titreşim açık</string>
+    <string name="speak_vibration_off">Titreşim kapalı</string>
+    <string name="speak_delay">Yazma gecikmesi %1$d</string>
+    <string name="speak_unknown">Bilinmeyen işaret</string>
+    <string name="speak_cancelled">İptal edildi</string>
+    <string name="speak_dots">Nokta %1$s</string>
+    <string name="speak_space">Boşluk</string>
+    <string name="speak_enter">Giriş</string>
+    <string name="speak_delete">Silindi</string>
+    <string name="speak_deleted">^1 silindi</string>
+    <string name="speak_capital">Büyük ^1</string>
+
+    <string name="symbol_comma">Virgül</string>
+    <string name="symbol_semicolon">Noktalı virgül</string>
+    <string name="symbol_colon">İki nokta</string>
+    <string name="symbol_period">Nokta</string>
+    <string name="symbol_question">Soru işareti</string>
+    <string name="symbol_exclamation">Ünlem işareti</string>
+    <string name="symbol_apostrophe">Kesme işareti</string>
+    <string name="symbol_hyphen">Kısa çizgi</string>
+    <string name="symbol_quote">Tırnak işareti</string>
+    <string name="symbol_left_parenthesis">Açma parantezi</string>
+    <string name="symbol_right_parenthesis">Kapama parantezi</string>
+    <string name="symbol_slash">Eğik çizgi</string>
+    <string name="symbol_backslash">Ters eğik çizgi</string>
+</resources>
