@@ -11,6 +11,7 @@ import android.util.SparseArray
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityManager
 import androidx.core.content.ContextCompat
 import androidx.core.util.forEach
@@ -32,6 +33,10 @@ import kotlin.math.min
  * - Every finger is tracked on its own, so several dots can be touched at once.
  * - A finger counts when it lifts. If it moved less than a swipe, it is a dot touch at the point
  *   where it went down; a single finger that moved far enough in one direction is a swipe.
+ * - A finger that rests for the touch-and-hold time traces instead: its zone counts at once, and
+ *   so does every zone it slides into afterwards, each once. A quick slide stays a swipe command.
+ * - A finger that rests without moving for [LONG_HOLD_MILLIS] is the options shortcut instead.
+ *   It ends the whole touch: nothing else the fingers do counts until they all lift.
  * - With TalkBack's explore-by-touch on, the screen reader turns touches into hover events.
  *   Like the platform KeyboardView, this view turns them back into touches, so dots register
  *   when the finger lifts.
@@ -49,6 +54,9 @@ class BrailleInputView(context: Context) : View(context) {
         fun onAllFingersUp()
 
         fun onSwipe(direction: Swipe)
+
+        /** A finger rested without moving for [LONG_HOLD_MILLIS]: the options menu shortcut. */
+        fun onLongHold()
     }
 
     enum class Swipe { LEFT, RIGHT, UP, DOWN }
@@ -77,9 +85,31 @@ class BrailleInputView(context: Context) : View(context) {
 
     private val accessibilityManager = context.getSystemService(AccessibilityManager::class.java)
 
-    /** Where each finger currently on the screen went down, by pointer id. */
-    private val downPositions = SparseArray<PointF>()
+    /** One finger on the screen. */
+    private class Finger(val down: PointF) {
+        val position = PointF(down.x, down.y)
+
+        /**
+         * It left the touch slop. Before the hold time that makes it a tap or a swipe, never a
+         * trace; at any time it rules out the long hold.
+         */
+        var moved = false
+        var tracing = false
+        var traced = Cell.EMPTY
+
+        /** Used up by the long hold: it counts for nothing more. */
+        var spent = false
+        var hold: Runnable? = null
+        var longHold: Runnable? = null
+    }
+
+    /** The fingers currently on the screen, by pointer id. */
+    private val fingers = SparseArray<Finger>()
     private var multiFingerGesture = false
+
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    /** The system's touch-and-hold delay, which people can lengthen in the accessibility settings. */
+    private val holdTime = ViewConfiguration.getLongPressTimeout().toLong()
 
     /** The part of the view that is not under system bars. */
     private val grid = RectF()
@@ -164,42 +194,133 @@ class BrailleInputView(context: Context) : View(context) {
     private fun handleTouch(event: MotionEvent) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                multiFingerGesture = event.actionMasked == MotionEvent.ACTION_POINTER_DOWN || downPositions.isNotEmpty()
+                multiFingerGesture = event.actionMasked == MotionEvent.ACTION_POINTER_DOWN || fingers.isNotEmpty()
                 val index = event.actionIndex
-                downPositions.put(event.getPointerId(index), PointF(event.getX(index), event.getY(index)))
+                val id = event.getPointerId(index)
+                fingers.get(id)?.let(::cancelTimers)
+                val finger = Finger(PointF(event.getX(index), event.getY(index)))
+                // A finger joining a touch the long hold has ended is spent too.
+                finger.spent = fingers.isNotEmpty() && fingers.valueAt(0).spent
+                if (!finger.spent) {
+                    finger.hold = Runnable { startTrace(finger) }.also { postDelayed(it, holdTime) }
+                    finger.longHold = Runnable { longHold() }.also { postDelayed(it, LONG_HOLD_MILLIS) }
+                }
+                fingers.put(id, finger)
                 listener?.onFingerDown()
                 invalidate()
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                var redraw = false
+                for (index in 0 until event.pointerCount) {
+                    val finger = fingers.get(event.getPointerId(index)) ?: continue
+                    if (finger.spent) continue
+                    finger.position.set(event.getX(index), event.getY(index))
+                    if (!finger.moved && distance(finger.down, finger.position) > touchSlop) {
+                        finger.moved = true
+                        cancelTimers(finger)
+                    }
+                    if (finger.tracing) {
+                        trace(finger)
+                        redraw = true
+                    }
+                }
+                if (redraw) invalidate()
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val index = event.actionIndex
                 val id = event.getPointerId(index)
-                val down = downPositions.get(id)
-                downPositions.remove(id)
-                if (down != null) release(down, event.getX(index), event.getY(index))
-                if (downPositions.isEmpty()) listener?.onAllFingersUp()
+                val finger = fingers.get(id)
+                fingers.remove(id)
+                if (finger != null) {
+                    cancelTimers(finger)
+                    finger.position.set(event.getX(index), event.getY(index))
+                    if (!finger.spent) release(finger)
+                }
+                if (fingers.isEmpty()) listener?.onAllFingersUp()
                 invalidate()
             }
 
             MotionEvent.ACTION_CANCEL -> {
-                downPositions.clear()
+                clearFingers()
                 listener?.onAllFingersUp()
                 invalidate()
             }
         }
     }
 
-    private fun release(down: PointF, x: Float, y: Float) {
-        val dx = x - down.x
-        val dy = y - down.y
+    private fun release(finger: Finger) {
+        if (finger.tracing) {
+            // Its zones were reported while it moved; only the one it lifted in may be new.
+            trace(finger)
+            return
+        }
+        val dx = finger.position.x - finger.down.x
+        val dy = finger.position.y - finger.down.y
         when {
-            hypot(dx, dy) < swipeDistance() -> listener?.onDotTouched(touchAt(down))
+            hypot(dx, dy) < swipeDistance() -> listener?.onDotTouched(touchAt(finger.down))
             // A finger that slides during a multi-finger touch is neither a dot nor a command.
             multiFingerGesture -> Unit
             abs(dx) > abs(dy) * DOMINANT_AXIS -> listener?.onSwipe(if (dx > 0) Swipe.RIGHT else Swipe.LEFT)
             abs(dy) > abs(dx) * DOMINANT_AXIS -> listener?.onSwipe(if (dy > 0) Swipe.DOWN else Swipe.UP)
         }
     }
+
+    /** The finger rested for the hold time: its zone counts now, and it traces from here. */
+    private fun startTrace(finger: Finger) {
+        finger.hold = null
+        finger.tracing = true
+        val start = touchAt(finger.down).primary
+        finger.traced += start
+        listener?.onDotTouched(Touch(start))
+        invalidate()
+    }
+
+    /** Reports the zone a tracing finger is in, the first time it gets there. */
+    private fun trace(finger: Finger) {
+        val dot = DotGeometry.tracedDotAt(
+            x = finger.position.x - grid.left,
+            y = finger.position.y - grid.top,
+            width = grid.width(),
+            height = grid.height(),
+        ) ?: return
+        if (dot in finger.traced) return
+        finger.traced += dot
+        listener?.onDotTouched(Touch(dot))
+    }
+
+    /**
+     * A finger rested without moving for [LONG_HOLD_MILLIS]. Every finger now on the screen is
+     * spent, so the shortcut fires once and its dots are not typed.
+     */
+    private fun longHold() {
+        fingers.forEach { _, finger ->
+            cancelTimers(finger)
+            finger.spent = true
+        }
+        listener?.onLongHold()
+        invalidate()
+    }
+
+    private fun cancelTimers(finger: Finger) {
+        finger.hold?.let(::removeCallbacks)
+        finger.longHold?.let(::removeCallbacks)
+        finger.hold = null
+        finger.longHold = null
+    }
+
+    private fun clearFingers() {
+        fingers.forEach { _, finger -> cancelTimers(finger) }
+        fingers.clear()
+    }
+
+    override fun onDetachedFromWindow() {
+        clearFingers()
+        super.onDetachedFromWindow()
+    }
+
+    private fun distance(a: PointF, b: PointF) = hypot(b.x - a.x, b.y - a.y)
 
     private fun touchAt(point: PointF): Touch = DotGeometry.touchAt(
         x = point.x - grid.left,
@@ -219,7 +340,10 @@ class BrailleInputView(context: Context) : View(context) {
         val labelOffset = (labelPaint.descent() + labelPaint.ascent()) / 2
 
         val pressed = mutableSetOf<Int>()
-        downPositions.forEach { _, point -> pressed += touchAt(point).primary }
+        // A tracing finger lights the zone it is in now; any other finger, where it went down.
+        fingers.forEach { _, finger ->
+            if (!finger.spent) pressed += touchAt(if (finger.tracing) finger.position else finger.down).primary
+        }
 
         for (column in 0..1) {
             for (row in 0..2) {
@@ -258,11 +382,14 @@ class BrailleInputView(context: Context) : View(context) {
     private fun sp(value: Float) =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
 
-    private companion object {
+    companion object {
+        /** How long a finger must rest without moving to open or close the options menu. */
+        const val LONG_HOLD_MILLIS = 6_000L
+
         /** A swipe is a movement of at least a quarter of the keyboard's shorter side. */
-        const val SWIPE_FRACTION = 0.25f
+        private const val SWIPE_FRACTION = 0.25f
 
         /** A swipe must move at least this many times further along its axis than across it. */
-        const val DOMINANT_AXIS = 1.5f
+        private const val DOMINANT_AXIS = 1.5f
     }
 }

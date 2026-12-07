@@ -58,9 +58,19 @@ class CellRecognizerTest {
     @Test
     fun onlySixTouchesAreRecordedButAllCount() {
         val recognizer = CellRecognizer()
+        repeat(6) { recognizer.add(border(1, 4)) }
+        recognizer.add(certain(2))
+        assertEquals("14", recognizer.resolve().toString())
+        assertEquals(7, recognizer.touchCount)
+    }
+
+    @Test
+    fun repeatedCertainTouchesLeaveRoomForOtherDots() {
+        // A traced finger that passes 1, 2, 1, 2 ... must not crowd out a later dot.
+        val recognizer = CellRecognizer()
         repeat(6) { recognizer.add(certain(1)) }
         recognizer.add(certain(2))
-        assertEquals("1", recognizer.resolve().toString())
+        assertEquals("12", recognizer.resolve().toString())
         assertEquals(7, recognizer.touchCount)
     }
 

@@ -14,8 +14,9 @@ data class KeyboardSettings(
     val typingDelayMillis: Long get() = typingDelay * 100L
 }
 
+/** The typing delay's range, in tenths of a second: 0.1 s to 1.5 s. */
 object TypingDelay {
-    const val MIN = 2
+    const val MIN = 1
     const val MAX = 15
     const val DEFAULT = 10
 
@@ -24,10 +25,8 @@ object TypingDelay {
 
 /** The settings after one action of the 123456 options menu. */
 fun KeyboardSettings.with(action: OptionAction): KeyboardSettings = when (action) {
-    OptionAction.SPEECH_ON -> copy(speech = true)
-    OptionAction.SPEECH_OFF -> copy(speech = false)
+    OptionAction.TOGGLE_SPEECH -> copy(speech = !speech)
+    OptionAction.TOGGLE_VIBRATION -> copy(vibration = !vibration)
     OptionAction.DELAY_UP -> copy(typingDelay = TypingDelay.clamp(typingDelay + 1))
     OptionAction.DELAY_DOWN -> copy(typingDelay = TypingDelay.clamp(typingDelay - 1))
-    OptionAction.VIBRATION_ON -> copy(vibration = true)
-    OptionAction.VIBRATION_OFF -> copy(vibration = false)
 }

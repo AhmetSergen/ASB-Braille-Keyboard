@@ -24,6 +24,7 @@ These sections are represented by the numbers 1, 2, 3 from top left to bottom le
 The process of specifying the Braille sign of the character to be typed on the keyboard is called "portrayal".<br>
 In order to make a portray on the keyboard, the areas on the screen must be touched one by one, corresponding to the raised dots in the Braille sign of the character to be used within a certain period of time.<br>
 It doesn't matter in what order the raised dots of the character to be used are touched on the screen. Several dots can also be touched at the same time with several fingers.<br>
+A character can also be traced: rest a finger on one of its dots for a moment (the system's touch-and-hold time; the keyboard gives a short vibration), then slide it through its other dots and lift it. Every section the finger enters counts as touched, once, even if it passes over a section again. For example, rest on 1, slide to 2, back over 1, on to 4 and lift: dots 1, 2 and 4 give "f". A quick slide without the rest is a swipe command instead (see below). Taps and tracing can be mixed in the same character.<br>
 These points do not need to be touched with perfect accuracy. A touch near the border between two sections is uncertain: if a section is touched twice and one of those touches was near a border, the keyboard assumes the neighbouring dot was meant too. (This "error tolerance" can be turned off on the setup screen.)<br>
 When all fingers are lifted, the keyboard timer starts counting down from a specified time, and every new touch starts it again. (This time can be changed in the options.)<br>
 Until this timer expires, all the touched points will belong to the same braille character.<br>
@@ -50,17 +51,17 @@ Keyboard gives feedback with voice and vibration with each command.<br>
 ### Options
 
 In order to enter the options screen of the keyboard, a braille sign containing all the raised points (123456) must be entered.<br>
+If that is hard, the options screen also opens when one finger is held still on the screen for 6 seconds. The dots of that touch are not typed. Holding for 6 seconds again closes it, like 123456.<br>
 When the options screen is open, the keyboard gives feedback with voice and vibration.<br>
 While in the options screen, sound and vibration can be turned on and off, and the writing delay can be adjusted. <br>
-Section number 1 turns off voice feedback.<br>
-Section number 4 turns on voice feedback.<br>
+Section number 4 turns voice feedback on or off (each touch switches it).<br>
+Section number 1 turns vibration on or off (each touch switches it).<br>
 Section number 2 reduces writing delay (to portrayal faster).<br>
 Section number 5 increases the writing delay (to portrayal slowly).<br>
-Section number 3 turns off vibrations.<br>
-Section number 6 turns on vibrations.<br>
+The keyboard says the new state, for example "Vibration off". Sections 3 and 6 are not used in the options screen.<br>
 In order to exit the options screen of the keyboard, a braille sign containing all the raised points (123456) must be entered.<br>
 When the options screen is closed, the keyboard gives feedback with voice and vibration.<br>
-The options are saved and kept when the phone restarts. They can also be changed on the setup screen.<br>
+The options are saved and kept when the phone restarts. They can also be changed on the setup screen, where "Reset to defaults" puts every setting back as it was when the keyboard was installed.<br>
 
 ### Passwords, languages and TalkBack
 
@@ -482,6 +483,7 @@ Bu bölgeler, Braille yazı sisteminde de olduğu gibi, sol üstten sol alta 1, 
 Yazılmak istenilen karakterin Braille kodunu klavyeye belirtilmesi işlemine "betimleme" adı verilir.<br>
 Klavyede betimleme yapmak için, belirli bir süre içerisinde kullanılacak karakterin Braille kodunda bulunan kabartılmış noktalara denk gelecek şekilde ekrandaki bölgelere tek tek dokunulmalıdır.<br>
 Kullanılacak karakterin kabartılmış noktalarının ekrana hangi sıra ile basıldığı fark etmez. Birden fazla parmakla birden fazla noktaya aynı anda da dokunulabilir.<br>
+Karakter kaydırarak da yazılabilir: parmak karakterin noktalarından birinde bir an bekletilir (sistemin dokunup basılı tutma süresi kadar; klavye kısa bir titreşim verir), sonra diğer noktalarının üzerinden kaydırılıp kaldırılır. Parmağın girdiği her bölge, üzerinden yeniden geçilse bile bir kez dokunulmuş sayılır. Örneğin 1'de beklenip 2'ye, yeniden 1'in üzerinden 4'e kaydırılıp parmak kaldırılırsa 1, 2 ve 4 numaralı noktalar "f" harfini verir. Beklemeden yapılan hızlı bir kaydırma ise kaydırma komutudur (aşağıya bakın). Aynı karakterde dokunma ve kaydırma birlikte kullanılabilir.<br>
 Bu noktaların mükemmel doğrulukta basılmasına gerek yoktur. İki bölge arasındaki sınıra yakın bir dokunuş belirsiz sayılır: bir bölgeye iki kez dokunulursa ve bu dokunuşlardan biri sınıra yakınsa, klavye komşu noktanın da kastedildiğini varsayar. (Bu "hata toleransı" kurulum ekranından kapatılabilir.)<br>
 Tüm parmaklar ekrandan kaldırıldığında klavye sayacı belirli bir süreden geriye saymaya başlar; her yeni dokunuşta sayaç yeniden başlar. (Bu süre ayarlardan değiştirilebilir.)<br>
 Bu sayaç süresi dolana kadar dokunulan tüm noktalar, aynı braille karakterine ait noktalar olacaktır.<br>
@@ -508,17 +510,17 @@ Her bir komut ile klavye ses ve titreşim ile geri bildirim verir.<br>
 ### Ayarlar
 
 Klavyenin ayarlar ekranına giriş yapabilmek için, tüm kabartma noktalarını içeren bir braille işareti (123456) betimlenmelidir.<br>
+Bu zorsa, ayarlar ekranı bir parmak ekranda 6 saniye kıpırdatılmadan tutulduğunda da açılır. Bu dokunuşun noktaları yazılmaz. Yeniden 6 saniye tutmak, 123456 gibi, ayarlar ekranını kapatır.<br>
 Ayarlar ekranına girildiğinde klavye ses ve titreşim ile geri bildirim verir.<br>
 Ayarlar açık iken ses ve titreşim açılıp kapatılabilir ve yazma gecikmesi ayarlanabilir. <br>
-1 numaralı nokta sesli geri bildirimleri kapatır.<br>
-4 numaralı nokta sesli geri bildirimleri açar.<br>
+4 numaralı nokta sesli geri bildirimleri açar veya kapatır (her dokunuşta değiştirir).<br>
+1 numaralı nokta titreşimleri açar veya kapatır (her dokunuşta değiştirir).<br>
 2 numaralı nokta yazma gecikmesini azaltır (betimlenen karakter daha hızlı girilir).<br>
 5 numaralı nokta yazma gecikmesini arttırır (betimlenen karakter daha yavaş girilir).<br>
-3 numaralı nokta titreşimleri kapatır.<br>
-6 numaralı nokta titreşimleri açar.<br>
+Klavye yeni durumu söyler, örneğin "Titreşim kapalı". 3 ve 6 numaralı noktalar ayarlar ekranında kullanılmaz.<br>
 Klavyenin ayarlar ekranından çıkış yapabilmek için, tüm kabartma noktalarını içeren bir braille işareti (123456) betimlenmelidir.<br>
 Ayarlar ekranından çıkıldığında klavye ses ve titreşim ile geri bildirim verir.<br>
-Ayarlar kaydedilir ve telefon yeniden başlatıldığında da korunur. Kurulum ekranından da değiştirilebilir.<br>
+Ayarlar kaydedilir ve telefon yeniden başlatıldığında da korunur. Kurulum ekranından da değiştirilebilir; oradaki "Varsayılanlara sıfırla" düğmesi tüm ayarları klavye ilk kurulduğundaki haline döndürür.<br>
 
 ### Şifreler, diller ve TalkBack
 

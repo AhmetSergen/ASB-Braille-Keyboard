@@ -50,4 +50,23 @@ object DotGeometry {
             Touch(primary, dot(otherColumn, otherRow))
         }
     }
+
+    /**
+     * The dot whose zone a tracing finger is clearly inside, or null near an inner border.
+     * A finger has to be [TRACE_MARGIN] past a border before the new zone counts, so sliding
+     * along a border or across a corner does not pick up the zones beside it.
+     */
+    fun tracedDotAt(x: Float, y: Float, width: Float, height: Float): Int? {
+        val u = (x / (width / 2f)).coerceIn(0f, 2f)
+        val v = (y / (height / 3f)).coerceIn(0f, 3f)
+        val column = min(u.toInt(), 1)
+        val row = min(v.toInt(), 2)
+        val inColumn = if (column == 0) u < 1f - TRACE_MARGIN else u > 1f + TRACE_MARGIN
+        val withinRow = v - row
+        val inRow = (row == 0 || withinRow > TRACE_MARGIN) && (row == 2 || withinRow < 1f - TRACE_MARGIN)
+        return if (inColumn && inRow) dot(column, row) else null
+    }
+
+    /** How far past a border a tracing finger must be, in zone widths or heights. */
+    const val TRACE_MARGIN = 0.2f
 }

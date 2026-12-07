@@ -16,21 +16,26 @@ class KeyboardSettingsTest {
     }
 
     @Test
-    fun switches() {
+    fun togglesFlipOnlyTheirOwnSwitch() {
         val settings = KeyboardSettings()
-        assertFalse(settings.with(OptionAction.SPEECH_OFF).speech)
-        assertTrue(settings.with(OptionAction.SPEECH_OFF).with(OptionAction.SPEECH_ON).speech)
-        assertFalse(settings.with(OptionAction.VIBRATION_OFF).vibration)
-        assertTrue(settings.with(OptionAction.VIBRATION_OFF).with(OptionAction.VIBRATION_ON).vibration)
+        val noSpeech = settings.with(OptionAction.TOGGLE_SPEECH)
+        assertFalse(noSpeech.speech)
+        assertTrue(noSpeech.vibration)
+        assertTrue(noSpeech.with(OptionAction.TOGGLE_SPEECH).speech)
+
+        val noVibration = settings.with(OptionAction.TOGGLE_VIBRATION)
+        assertFalse(noVibration.vibration)
+        assertTrue(noVibration.speech)
+        assertTrue(noVibration.with(OptionAction.TOGGLE_VIBRATION).vibration)
     }
 
     @Test
-    fun delayStaysBetweenTwoAndFifteen() {
+    fun delayStaysBetweenATenthAndOneAndAHalfSeconds() {
         var settings = KeyboardSettings()
         repeat(20) { settings = settings.with(OptionAction.DELAY_UP) }
-        assertEquals(TypingDelay.MAX, settings.typingDelay)
+        assertEquals(1500L, settings.typingDelayMillis)
         repeat(20) { settings = settings.with(OptionAction.DELAY_DOWN) }
-        assertEquals(TypingDelay.MIN, settings.typingDelay)
-        assertEquals(TypingDelay.MIN + 1, settings.with(OptionAction.DELAY_UP).typingDelay)
+        assertEquals(100L, settings.typingDelayMillis)
+        assertEquals(200L, settings.with(OptionAction.DELAY_UP).typingDelayMillis)
     }
 }

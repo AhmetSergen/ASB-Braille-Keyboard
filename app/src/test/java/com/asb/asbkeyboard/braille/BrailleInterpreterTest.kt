@@ -165,12 +165,12 @@ class BrailleInterpreterTest {
         assertEquals(listOf(Mode(ModeChange.OPTIONS_OPENED)), turkish.type("123456"))
         assertEquals(
             listOf(
-                Option(OptionAction.SPEECH_ON), Option(OptionAction.SPEECH_OFF),
+                Option(OptionAction.TOGGLE_SPEECH), Option(OptionAction.TOGGLE_VIBRATION),
                 Option(OptionAction.DELAY_UP), Option(OptionAction.DELAY_DOWN),
-                Option(OptionAction.VIBRATION_ON), Option(OptionAction.VIBRATION_OFF),
-                Unknown,
+                // Dots 3 and 6 are no longer used; neither is any other cell.
+                Unknown, Unknown, Unknown,
             ),
-            turkish.type("4", "1", "5", "2", "6", "3", "12"),
+            turkish.type("4", "1", "5", "2", "3", "6", "12"),
         )
         assertEquals(listOf(Mode(ModeChange.OPTIONS_CLOSED)), turkish.type("123456"))
         assertEquals("a", turkish.text("1"))

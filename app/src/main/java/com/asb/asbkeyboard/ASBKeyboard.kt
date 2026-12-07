@@ -12,6 +12,7 @@ import com.asb.asbkeyboard.braille.BrailleTables
 import com.asb.asbkeyboard.braille.Caps
 import com.asb.asbkeyboard.braille.Cell
 import com.asb.asbkeyboard.braille.CellRecognizer
+import com.asb.asbkeyboard.braille.Indicators
 import com.asb.asbkeyboard.braille.ModeChange
 import com.asb.asbkeyboard.braille.OptionAction
 import com.asb.asbkeyboard.braille.Output
@@ -150,6 +151,17 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         inputView?.raisedDots = Cell.EMPTY
     }
 
+    /**
+     * The options shortcut, for people who find all six dots hard to touch: the dots of the
+     * held character are dropped, and the hold then counts exactly as typing 123456.
+     */
+    override fun onLongHold() {
+        discardCell()
+        speaker.newAction()
+        perform(interpreter.onCell(Indicators.OPTIONS))
+        updateStatus()
+    }
+
     // endregion
 
     // region Swipes
@@ -283,12 +295,18 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     private fun applyOption(action: OptionAction) {
         val updated = settings.with(action)
         applySettings(updated) // at once, so the very next character uses it
-        scope.launch { settingsRepository.update { it.with(action) } }
+        // Save the values just announced, not the toggle: flipping the stored value could disagree
+        // with what was heard if the saved settings had not finished loading yet.
+        scope.launch {
+            settingsRepository.update {
+                it.copy(speech = updated.speech, vibration = updated.vibration, typingDelay = updated.typingDelay)
+            }
+        }
         when (action) {
-            OptionAction.SPEECH_ON -> speaker.announce(R.string.speak_speech_on)
-            OptionAction.SPEECH_OFF -> speaker.announce(R.string.speak_speech_off)
-            OptionAction.VIBRATION_ON -> speaker.announce(R.string.speak_vibration_on)
-            OptionAction.VIBRATION_OFF -> speaker.announce(R.string.speak_vibration_off)
+            OptionAction.TOGGLE_SPEECH ->
+                speaker.announce(if (updated.speech) R.string.speak_speech_on else R.string.speak_speech_off)
+            OptionAction.TOGGLE_VIBRATION ->
+                speaker.announce(if (updated.vibration) R.string.speak_vibration_on else R.string.speak_vibration_off)
             OptionAction.DELAY_UP, OptionAction.DELAY_DOWN -> speaker.announce(R.string.speak_delay, updated.typingDelay)
         }
     }

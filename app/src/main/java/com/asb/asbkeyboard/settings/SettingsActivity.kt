@@ -17,13 +17,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -44,6 +47,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.asb.asbkeyboard.ASBKeyboard
+import com.asb.asbkeyboard.BuildConfig
 import com.asb.asbkeyboard.R
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -74,6 +78,7 @@ class SettingsActivity : ComponentActivity() {
                     onOpenInputSettings = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
                     onChooseKeyboard = { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() },
                     onChange = { transform -> scope.launch { repository.update(transform) } },
+                    onReset = { scope.launch { repository.update { KeyboardSettings() } } },
                 )
             }
         }
@@ -131,6 +136,7 @@ private fun SettingsScreen(
     onOpenInputSettings: () -> Unit,
     onChooseKeyboard: () -> Unit,
     onChange: ((KeyboardSettings) -> KeyboardSettings) -> Unit,
+    onReset: () -> Unit,
 ) {
     Scaffold { padding ->
         Column(
@@ -141,11 +147,18 @@ private fun SettingsScreen(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.semantics { heading() },
-            )
+            Column {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             SectionHeading(stringResource(R.string.settings_setup))
             SetupStep(
@@ -184,6 +197,7 @@ private fun SettingsScreen(
                 delay = settings.typingDelay,
                 onDelayChange = { delay -> onChange { it.copy(typingDelay = delay) } },
             )
+            ResetButton(onReset)
 
             SectionHeading(stringResource(R.string.settings_try))
             var text by rememberSaveable { mutableStateOf("") }
@@ -251,6 +265,34 @@ private fun SwitchRow(title: String, summary: String?, checked: Boolean, onCheck
             }
         }
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun ResetButton(onReset: () -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(onClick = { asking = true }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.settings_reset))
+    }
+    if (asking) {
+        // Asks first: one stray tap would otherwise undo every setting.
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.settings_reset_question)) },
+            text = {
+                val defaults = KeyboardSettings()
+                Text(stringResource(R.string.settings_reset_message, defaults.typingDelay / 10f))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    onReset()
+                }) { Text(stringResource(R.string.settings_reset_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { asking = false }) { Text(stringResource(R.string.settings_reset_cancel)) }
+            },
+        )
     }
 }
 

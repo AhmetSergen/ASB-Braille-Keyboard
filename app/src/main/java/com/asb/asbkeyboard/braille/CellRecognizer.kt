@@ -32,7 +32,10 @@ class CellRecognizer {
     val isEmpty: Boolean get() = touchCount == 0
 
     fun add(touch: Touch) {
-        if (touches.size < MAX_RECORDED_TOUCHES) touches += touch
+        // A repeated certain touch changes no slot, only the budget, so it needs no record.
+        // This keeps room for the other dots when a traced finger revisits a zone.
+        val repeat = touch.secondary == null && touches.any { it == touch }
+        if (!repeat && touches.size < MAX_RECORDED_TOUCHES) touches += touch
         touchCount++
     }
 
