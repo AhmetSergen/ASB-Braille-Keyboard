@@ -9,9 +9,12 @@ Virtual keyboard for Android mobile devices based on Braille writing system for 
 ## Installation
 
 The application is installed on the mobile device with the APK file.<br>
-The "ASB Braille Keyboard" must be activated in the "Language and Input" tab of the device settings, in the "Virtual Keyboard" tab, in the "Manage keyboards" section.
-(User interface may differ from device to device)<br>
-When any text area is focused, press the "Choose input method" key (usually appears on the right or left corner of the screen when the keyboard is opened) and select the "ASB Braille Keyboard" option and it can be used as the default virtual keyboard.
+Open "ASB Braille Keyboard" from the app list. Its setup screen has two buttons:<br>
+1. "Open keyboard settings": turn on "ASB Braille Keyboard" in the list of keyboards.<br>
+2. "Choose keyboard": make it the current keyboard.<br>
+The screen shows "Done" next to each step once it is complete, and has a field to try the keyboard.<br>
+This can also be done in the device settings: "Language and Input", "On-screen keyboard", "Manage keyboards" (the user interface may differ from device to device).
+When any text area is focused, the keyboard can be chosen with the "Choose input method" key (usually in the bottom corner of the screen while a keyboard is open).
 
 ## Usage
 
@@ -20,31 +23,63 @@ The keyboard divides the phone screen into 6 sections as 3 rows and 2 columns as
 These sections are represented by the numbers 1, 2, 3 from top left to bottom left and 4, 5, 6 from top right to bottom right, as in the Braille writing system.<br>
 The process of specifying the Braille sign of the character to be typed on the keyboard is called "portrayal".<br>
 In order to make a portray on the keyboard, the areas on the screen must be touched one by one, corresponding to the raised dots in the Braille sign of the character to be used within a certain period of time.<br>
-It doesn't matter in what order the raised dots of the character to be used are touched on the screen. These points do not need to be touched with perfect accuracy.<br> 
-At a certain level, the keyboard will compensate the error and predict the correct character.<br>
-After a single touch and release on any section of the keyboard, the keyboard timer starts counting down from a specified time. (This time can be changed in the options screen)<br>
+It doesn't matter in what order the raised dots of the character to be used are touched on the screen. Several dots can also be touched at the same time with several fingers.<br>
+A character can also be traced: rest a finger on one of its dots for a moment (the system's touch-and-hold time; the keyboard gives a short vibration), then slide it through its other dots and lift it. Every section the finger enters counts as touched, once, even if it passes over a section again. For example, rest on 1, slide to 2, back over 1, on to 4 and lift: dots 1, 2 and 4 give "f". A quick slide without the rest is a swipe command instead (see below). Taps and tracing can be mixed in the same character.<br>
+These points do not need to be touched with perfect accuracy. A touch near the border between two sections is uncertain: if a section is touched twice and one of those touches was near a border, the keyboard assumes the neighbouring dot was meant too. (This "error tolerance" can be turned off on the setup screen.)<br>
+When all fingers are lifted, the keyboard timer starts counting down from a specified time, and every new touch starts it again. (This time can be changed in the options.)<br>
 Until this timer expires, all the touched points will belong to the same braille character.<br>
-During this time, the portrayal of the desired Braille character is completed, and when the timer expires, the keyboard returns voice and vibration feedback for the entered character. (Voice and vibration feedback can be turned off in the settings screen.)<br>
-In order to use some characters on the keyboard, indicators should also be used as in the Braille writing system. Like the number indicator before typing the number, the capital letter indicator before capitalization...<br>
+When the timer expires, the keyboard types the character and gives voice and vibration feedback for it. (Voice and vibration feedback can be turned off in the options.)<br>
+Characters that the keyboard does not know are not typed; the keyboard vibrates three short times and says "Unknown".<br>
+
+### Indicators
+
+As in the Braille writing system, some characters need an indicator before them:<br>
+Capital letter: dot 6 before the letter. Dot 6 twice: the whole word is in capitals, until the next space or Enter.<br>
+Numbers: dots 3456. The following characters are digits until a space, Enter, a character that is not a digit, or the letter indicator (dots 56). Comma (2) and period (256) keep the number mode.<br>
+Symbols that take two cells: 5 then 126 is "(", 5 then 345 is ")", 456 then 34 is "/", 456 then 16 is "\", 3 then 2356 is a quotation mark. Dot 3 alone is the apostrophe.<br>
+
+### Swipe commands
 
 While the keyboard is open on the screen, different commands can be given by swipe gestures in 4 different directions:<br>
-Swipe up to enter.<br>
-Swipe right to space.<br>
-Swipe left to delete.<br>
-Swipe down to close (hide) keyboard.<br>
+Swipe up for Enter. In fields with their own action (search, send, done...), that action is performed. The next letter after Enter is a capital.<br>
+Swipe right for space.<br>
+Swipe left to delete. If a character is still being portrayed, it is cancelled instead. The deleted character is spoken.<br>
+Swipe down to close (hide) the keyboard.<br>
+Any character still being portrayed is typed before the space, Enter or close command.<br>
 Keyboard gives feedback with voice and vibration with each command.<br>
 
+### Voice typing
+
+The microphone button in the bottom right corner starts the phone's voice typing (for example Google voice typing), as on other keyboards. When you stop speaking, the phone switches back to the braille keyboard.<br>
+Only a tap that stays on the button counts: a swipe that starts there is still a swipe, and the button does nothing as part of a touch with several fingers.<br>
+The button is hidden in password fields, so a password is never said out loud. It can be turned off with the "Microphone button" switch on the setup screen.<br>
+If no voice typing is turned on in the phone's keyboard settings, the keyboard says "Voice typing is not turned on".<br>
+
+### Options
+
 In order to enter the options screen of the keyboard, a braille sign containing all the raised points (123456) must be entered.<br>
+If that is hard, the options screen also opens when one finger is held still on the screen for 6 seconds. The dots of that touch are not typed. Holding for 6 seconds again closes it, like 123456.<br>
 When the options screen is open, the keyboard gives feedback with voice and vibration.<br>
 While in the options screen, sound and vibration can be turned on and off, and the writing delay can be adjusted. <br>
-Section number 1 turns off voice feedback.<br>
-Section number 4 turns on voice feedback.<br>
+Section number 4 turns voice feedback on or off (each touch switches it).<br>
+Section number 1 turns vibration on or off (each touch switches it).<br>
 Section number 2 reduces writing delay (to portrayal faster).<br>
 Section number 5 increases the writing delay (to portrayal slowly).<br>
-Section number 3 turns off vibrations.<br>
-Section number 6 turns on vibrations.<br>
+The keyboard says the new state, for example "Vibration off". Sections 3 and 6 are not used in the options screen.<br>
 In order to exit the options screen of the keyboard, a braille sign containing all the raised points (123456) must be entered.<br>
 When the options screen is closed, the keyboard gives feedback with voice and vibration.<br>
+The options are saved and kept when the phone restarts. They can also be changed on the setup screen, where "Reset to defaults" puts every setting back as it was when the keyboard was installed.<br>
+
+### Passwords, languages and TalkBack
+
+In password fields, typed characters are never spoken, so people nearby cannot hear the password. If vibration is on, it still confirms every character.<br>
+The keyboard has English and Turkish braille (Turkish adds ç, ğ, ı, ö, ş, ü). The language also chooses the voice. Turn on the languages you need in the keyboard's settings in the device settings, and switch between them with the system's keyboard switcher, as with any other keyboard.<br>
+The keyboard works with TalkBack: the dots are registered when the finger is lifted.<br>
+
+## Building
+
+The project is written in Kotlin. It needs Android Studio, or JDK 17 or newer with the Android SDK.<br>
+`./gradlew assembleDebug` builds the APK and `./gradlew testDebugUnitTest` runs the unit tests.
 
 # Açıklama [TR]
 
@@ -93,7 +128,7 @@ Bu projeye teşvik ve desteklerinden dolayı sayın Prof. Dr. Ali Boyacı öğre
           <li>2.1 Android İşletim Sistemi Hakkında</li>
           <li>2.2 Yazılım Ortamı ve Kullanılan Araçlar Hakkında</li>
             <ul>
-              <li>2.2.1 Java Dili Hakkında</li>
+              <li>2.2.1 Java ve Kotlin Dilleri Hakkında</li>
               <li>2.2.2 Android Studio Hakkında</li>
               <li>2.2.3 Input Method Editor</li>
             </ul>         
@@ -300,12 +335,16 @@ Bu lisans sayesinde her kullanıcı, bu lisansa sahip her ürünü kullanabilir,
 
 ### 2.2 Yazılım Ortamı ve Kullanılan Araçlar Hakkında
 
-### 2.2.1 Java Dili Hakkında
+### 2.2.1 Java ve Kotlin Dilleri Hakkında
 
 Uygulamanın yazılım geliştirme kısmında kullanılan dil, tasarım için kullanılan XML dışında Java dili olmuştur.
 Java dili, Sun Microsystems tarafından ilk olarak 1995 yılında geliştirilen, obje ve sınıf tabanlı genel amaçlı bir programlama dilidir. 
 Java dili ile yazılan yazılım, Java yazılım platformunun kurulu olduğu her cihazda  çalıştırılabilir. 
 Android işletin sisteminin geliştirilmesinde büyük ölçüde kullanılmıştır (Wikipedia,2020)[12]. 
+
+2.0 sürümünde uygulama, Google'ın Android için önerdiği Kotlin diliyle yeniden yazılmıştır.
+Kotlin, JetBrains tarafından geliştirilen ve Java ile birlikte çalışabilen modern bir programlama dilidir.
+Null güvenliği ve eş yordamlar (coroutines) sayesinde klavyenin kodu daha kısa ve daha güvenli hale gelmiştir.
 
 ### 2.2.2 Android Studio Hakkında
 
@@ -321,6 +360,7 @@ Bu yapı sayesinde kullanıcının girdi yapmak istediği karakter anlaşılır 
 ### 2.3.1 Karakter Betimlemesinin Algılanması
 
 Uygulama ön yüzünde betimlenen karakterin doğru şekilde algılanması ve hataların kapatılabileceği bir zemin hazırlanması amacıyla özel olarak konumlandırılmış 28 farklı düğmeden oluşur.
+(2.0 sürümünde bu düğmeler yerine, dokunulan noktanın konumundan hesaplanan ve aynı oranlara sahip kesin ve olası bölgeler kullanılır. Böylece bu düzen her ekran boyutunda çalışır; algoritma aynıdır.)
 
 <img src="https://github.com/AhmetSergen/ASB-Braille-Keyboard/blob/main/Images/buttons1.png" width="30%" alt="test1"> <img src="https://github.com/AhmetSergen/ASB-Braille-Keyboard/blob/main/Images/buttons2.png" width="30%" alt="test1"> <img src="https://github.com/AhmetSergen/ASB-Braille-Keyboard/blob/main/Images/buttons3.png" width="30%" alt="test1">
 
@@ -434,50 +474,70 @@ Kar amacı gütmeyen bu projede ortaya çıkarılan "ASB Braille Keyboard" sanal
 
 ## Kurulum
 
-Uygulama APK dosyası ile mobil cihaza yüklenir.
-Cihazın ayarlarından "Dil ve Giriş" sekmesinde, "Ekran Klavyesi" sekmesinde, "Klavyeleri yönet" kısmında "ASB Braille Keyboard" aktif hale getirilmelidir.
-Herhangi bir yazı alanına odaklanıldığında "Klavye seç" tuşuna (Genellikle klavye açıldığında ekranın sağ veya sol köşesinde çıkar) basılır ve "ASB Braille Keyboard" seçeneği seçilir ve varsayılan klavye olarak kullanılmaya başlanır.
+Uygulama APK dosyası ile mobil cihaza yüklenir.<br>
+Uygulama listesinden "ASB Braille Keyboard" açılır. Kurulum ekranında iki düğme vardır:<br>
+1. "Klavye ayarlarını aç": klavye listesinde "ASB Braille Keyboard" etkinleştirilir.<br>
+2. "Klavye seç": geçerli klavye olarak seçilir.<br>
+Her adım tamamlandığında yanında "Tamam" yazar. Ekranda klavyeyi denemek için bir yazı alanı da vardır.<br>
+Bu işlemler cihazın ayarlarından da yapılabilir: "Dil ve Giriş" sekmesinde, "Ekran Klavyesi" sekmesinde, "Klavyeleri yönet" kısmında "ASB Braille Keyboard" aktif hale getirilir.
+Herhangi bir yazı alanına odaklanıldığında "Klavye seç" tuşuna (genellikle klavye açıldığında ekranın alt köşesinde çıkar) basılarak "ASB Braille Keyboard" seçilebilir.
 
 ## Kullanım
 
 Klavye kullanımda iken, yazılmak istenilen yazı Braille yazı sistemine uygun şekilde belirtilmelidir.<br>
 Klavye telefon ekranını tam ekran olarak 3 satır ve 2 sütun olarak 6 bölgeye ayırır.<br>
-bu bölgeler, Braille yazı sisteminde de olduğu gibi, sol üstten sol alta 1, 2, 3 ve sağ üstten sağ alta 4, 5, 6 numaraları ile temsil edilir.<br>
+Bu bölgeler, Braille yazı sisteminde de olduğu gibi, sol üstten sol alta 1, 2, 3 ve sağ üstten sağ alta 4, 5, 6 numaraları ile temsil edilir.<br>
 Yazılmak istenilen karakterin Braille kodunu klavyeye belirtilmesi işlemine "betimleme" adı verilir.<br>
 Klavyede betimleme yapmak için, belirli bir süre içerisinde kullanılacak karakterin Braille kodunda bulunan kabartılmış noktalara denk gelecek şekilde ekrandaki bölgelere tek tek dokunulmalıdır.<br>
-Kullanılacak karakterin kabartılmış noktalarının ekrana hangi sıra ile basıldığı fark etmez. Bu noktaların mükemmel doğrulukta basılmasına da gerek yoktur.<br>
-Belirli bir düzeyde hatayı klavye kendisi telafi edip yazılmak istenen karakteri tahmin edecektir.<br>
-Klavyenin herhangi bir yerine bir kere dokunulup bırakıldıktan sonra klavye sayacı belirli bir süreden geriye saymaya başlar. (Bu süre ayarlar ekranından değiştirilebilir)<br>
+Kullanılacak karakterin kabartılmış noktalarının ekrana hangi sıra ile basıldığı fark etmez. Birden fazla parmakla birden fazla noktaya aynı anda da dokunulabilir.<br>
+Karakter kaydırarak da yazılabilir: parmak karakterin noktalarından birinde bir an bekletilir (sistemin dokunup basılı tutma süresi kadar; klavye kısa bir titreşim verir), sonra diğer noktalarının üzerinden kaydırılıp kaldırılır. Parmağın girdiği her bölge, üzerinden yeniden geçilse bile bir kez dokunulmuş sayılır. Örneğin 1'de beklenip 2'ye, yeniden 1'in üzerinden 4'e kaydırılıp parmak kaldırılırsa 1, 2 ve 4 numaralı noktalar "f" harfini verir. Beklemeden yapılan hızlı bir kaydırma ise kaydırma komutudur (aşağıya bakın). Aynı karakterde dokunma ve kaydırma birlikte kullanılabilir.<br>
+Bu noktaların mükemmel doğrulukta basılmasına gerek yoktur. İki bölge arasındaki sınıra yakın bir dokunuş belirsiz sayılır: bir bölgeye iki kez dokunulursa ve bu dokunuşlardan biri sınıra yakınsa, klavye komşu noktanın da kastedildiğini varsayar. (Bu "hata toleransı" kurulum ekranından kapatılabilir.)<br>
+Tüm parmaklar ekrandan kaldırıldığında klavye sayacı belirli bir süreden geriye saymaya başlar; her yeni dokunuşta sayaç yeniden başlar. (Bu süre ayarlardan değiştirilebilir.)<br>
 Bu sayaç süresi dolana kadar dokunulan tüm noktalar, aynı braille karakterine ait noktalar olacaktır.<br>
-Bu süre içerisinde istenilen Braille karakterinin betimlenmesi tamamlanır ve süre dolduğunda klavye, girişi yapılan karakter için titreşimli ve sesli geri dönüş yapar. (Ses ve titreşim ayarlar ekranından kapatılabilir.)<br>
-Klavyede bazı karakterlerin kullanımı için, Braille yazı sistemindeki gibi belirteçler de kullanılmalıdır. Numara yazmadan önce numara berliteçi, büyük harfle yazmadan önce büyük harf belirteçi gibi...<br>
+Süre dolduğunda klavye karakteri yazar ve titreşimli ve sesli geri dönüş yapar. (Ses ve titreşim ayarlardan kapatılabilir.)<br>
+Klavyenin tanımadığı karakterler yazılmaz; klavye üç kısa titreşim verir ve "Bilinmeyen işaret" der.<br>
+
+### Belirteçler
+
+Braille yazı sisteminde olduğu gibi bazı karakterlerden önce belirteç kullanılmalıdır:<br>
+Büyük harf: harften önce 6 numaralı nokta. İki kez 6: bir sonraki boşluğa veya satır başına kadar tüm kelime büyük harf yazılır.<br>
+Rakamlar: 3456. Ardından gelen karakterler boşluk, giriş, rakam olmayan bir karakter veya harf belirteci (56) gelene kadar rakam olarak yazılır. Virgül (2) ve nokta (256) rakam modunu bozmaz.<br>
+İki hücreli işaretler: 5 ve ardından 126 "(", 5 ve 345 ")", 456 ve 34 "/", 456 ve 16 "\", 3 ve 2356 tırnak işaretidir. Tek başına 3 kesme işaretidir.<br>
+
+### Kaydırma komutları
 
 Klavye ekranda açık iken, 4 farklı yöne kaydırma işlemi yapılarak farklı komutlar verilebilir:<br>
-Yukarı kaydırarak giriş (enter) işlemi yapılır.<br>
+Yukarı kaydırarak giriş (enter) işlemi yapılır. Arama, gönder gibi kendi eylemi olan alanlarda o eylem yapılır. Girişten sonraki ilk harf büyük yazılır.<br>
 Sağa kaydırarak boşluk bırakılır.<br>
-Sola kaydırarak silme işlemi yapılır.<br>
-Aşağı kaydırarak klavye kapatılır (gizlenir)<br>
+Sola kaydırarak silme işlemi yapılır. Henüz betimlenmekte olan bir karakter varsa, silmek yerine o karakter iptal edilir. Silinen karakter seslendirilir.<br>
+Aşağı kaydırarak klavye kapatılır (gizlenir).<br>
+Betimlenmekte olan bir karakter varsa boşluk, giriş veya kapatma komutundan önce yazılır.<br>
 Her bir komut ile klavye ses ve titreşim ile geri bildirim verir.<br>
 
+### Sesle yazma
+
+Sağ alt köşedeki mikrofon düğmesi, diğer klavyelerde olduğu gibi telefonun sesle yazma özelliğini (örneğin Google sesle yazma) başlatır. Konuşmayı bitirdiğinizde telefon Braille klavyesine geri döner.<br>
+Yalnızca düğmenin üzerinde kalan bir dokunuş sayılır: oradan başlayan bir kaydırma yine kaydırmadır ve birden fazla parmakla yapılan dokunuşlarda düğme çalışmaz.<br>
+Düğme şifre alanlarında gizlenir; böylece şifre asla yüksek sesle söylenmez. Kurulum ekranındaki "Mikrofon düğmesi" anahtarıyla kapatılabilir.<br>
+Telefonun klavye ayarlarında hiçbir sesle yazma özelliği açık değilse klavye "Sesle yazma açık değil" der.<br>
+
+### Ayarlar
+
 Klavyenin ayarlar ekranına giriş yapabilmek için, tüm kabartma noktalarını içeren bir braille işareti (123456) betimlenmelidir.<br>
+Bu zorsa, ayarlar ekranı bir parmak ekranda 6 saniye kıpırdatılmadan tutulduğunda da açılır. Bu dokunuşun noktaları yazılmaz. Yeniden 6 saniye tutmak, 123456 gibi, ayarlar ekranını kapatır.<br>
 Ayarlar ekranına girildiğinde klavye ses ve titreşim ile geri bildirim verir.<br>
 Ayarlar açık iken ses ve titreşim açılıp kapatılabilir ve yazma gecikmesi ayarlanabilir. <br>
-1 numaralı nokta sesli geri bildirimleri kapatır.<br>
-4 numaralı nokta sesli geri bildirimleri açar.<br>
+4 numaralı nokta sesli geri bildirimleri açar veya kapatır (her dokunuşta değiştirir).<br>
+1 numaralı nokta titreşimleri açar veya kapatır (her dokunuşta değiştirir).<br>
 2 numaralı nokta yazma gecikmesini azaltır (betimlenen karakter daha hızlı girilir).<br>
 5 numaralı nokta yazma gecikmesini arttırır (betimlenen karakter daha yavaş girilir).<br>
-3 numaralı nokta titreşimleri kapatır.<br>
-6 numaralı nokta titreşimleri açar.<br>
+Klavye yeni durumu söyler, örneğin "Titreşim kapalı". 3 ve 6 numaralı noktalar ayarlar ekranında kullanılmaz.<br>
 Klavyenin ayarlar ekranından çıkış yapabilmek için, tüm kabartma noktalarını içeren bir braille işareti (123456) betimlenmelidir.<br>
 Ayarlar ekranından çıkıldığında klavye ses ve titreşim ile geri bildirim verir.<br>
+Ayarlar kaydedilir ve telefon yeniden başlatıldığında da korunur. Kurulum ekranından da değiştirilebilir; oradaki "Varsayılanlara sıfırla" düğmesi tüm ayarları klavye ilk kurulduğundaki haline döndürür.<br>
 
+### Şifreler, diller ve TalkBack
 
-
-
-
-
-
-
-
-
-
+Şifre alanlarında yazılan karakterler asla seslendirilmez; böylece çevredekiler şifreyi duyamaz. Titreşim açıksa her karakter yine titreşimle onaylanır.<br>
+Klavyede İngilizce ve Türkçe Braille vardır (Türkçe; ç, ğ, ı, ö, ş, ü harflerini ekler). Dil, seslendirmenin dilini de belirler. Gereken diller cihaz ayarlarında klavyenin ayarlarından açılır ve diğer klavyelerde olduğu gibi sistemin klavye değiştirme düğmesiyle aralarında geçilir.<br>
+Klavye TalkBack ile de çalışır: noktalar parmak kaldırıldığında kaydedilir.<br>

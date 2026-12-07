@@ -1,3 +1,77 @@
 <resources>
-    <string name="app_name">ASB-Braille-Keyboard</string>
+    <!-- The name stays the same in every language, so it matches the setup instructions. -->
+    <string name="app_name" translatable="false">ASB Braille Keyboard</string>
+    <string name="ime_name" translatable="false">ASB Braille Keyboard</string>
+    <string name="subtype_english" translatable="false">English (US)</string>
+    <string name="subtype_turkish" translatable="false">Türkçe</string>
+
+    <!-- Keyboard view -->
+    <string name="keyboard_description">Braille keyboard. Touch the dots of a braille character, top left is dot 1. Swipe right for space, left to delete, up for Enter, down to close. The button in the bottom right corner starts voice typing.</string>
+    <string name="status_options">Options</string>
+
+    <!-- Settings screen -->
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_setup">Set up</string>
+    <string name="settings_step_enable">1. Turn on ASB Braille Keyboard</string>
+    <string name="settings_step_enable_button">Open keyboard settings</string>
+    <string name="settings_step_select">2. Make it the current keyboard</string>
+    <string name="settings_step_select_button">Choose keyboard</string>
+    <string name="settings_status_done">Done</string>
+    <string name="settings_status_todo">Not yet</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_speech">Speak typed characters</string>
+    <string name="settings_speech_summary">Mode changes and options are always spoken. Characters are never spoken in password fields.</string>
+    <string name="settings_vibration">Vibration</string>
+    <string name="settings_tolerance">Error tolerance</string>
+    <string name="settings_tolerance_summary">A touch near a border also counts for the neighbouring dot when that dot was probably meant.</string>
+    <string name="settings_mic">Microphone button</string>
+    <string name="settings_mic_summary">A button in the bottom right corner starts voice typing. Turn it off if it gets in the way of dot 6.</string>
+    <string name="settings_delay">Typing delay</string>
+    <string name="settings_delay_summary">How long to wait after the last touch before the character is typed.</string>
+    <string name="settings_delay_value">%1$.1f s</string>
+    <string name="settings_reset">Reset to defaults</string>
+    <string name="settings_reset_question">Reset all settings?</string>
+    <string name="settings_reset_message">Speech, vibration, error tolerance and the microphone button turn on, and the typing delay goes back to %1$.1f s.</string>
+    <string name="settings_reset_confirm">Reset</string>
+    <string name="settings_reset_cancel">Cancel</string>
+    <string name="settings_try">Try it</string>
+    <string name="settings_try_hint">Type here</string>
+    <string name="settings_help_title">How to type</string>
+    <string name="settings_help">Touch the dots of a braille character, in any order: 1, 2, 3 down the left side and 4, 5, 6 down the right. When you stop touching, the character is typed. You can touch several dots at once.\n\nOr trace it: rest your finger on one dot for a moment, then slide it through the other dots and lift. A quick slide without the rest is a command instead.\n\nSwipe right for space, left to delete, up for Enter, down to close the keyboard. The microphone button in the bottom right corner starts voice typing; when you stop speaking, the braille keyboard comes back.\n\nCapital: dot 6 (twice for a whole word). Numbers: dots 3456. Back to letters: dots 56.\n\nOptions: all six dots. Then dot 4 turns speech on or off, dot 1 turns vibration on or off, and 5 or 2 types slower or faster. All six dots again to close. If all six dots are hard to touch, hold one finger still for 6 seconds instead: that opens or closes the menu too.\n\nThe keyboard has English and Turkish braille. Switch between them with the system\'s keyboard switcher.</string>
+
+    <!-- Spoken feedback. ^1 is replaced by a spoken character. -->
+    <string name="speak_single_caps">Capital</string>
+    <string name="speak_word_caps">Word caps</string>
+    <string name="speak_numbers">Number indicator</string>
+    <string name="speak_letters">Letter indicator</string>
+    <string name="speak_options_on">Options menu on</string>
+    <string name="speak_options_off">Options menu off</string>
+    <string name="speak_speech_on">Voice over on</string>
+    <string name="speak_speech_off">Voice over off</string>
+    <string name="speak_vibration_on">Vibration on</string>
+    <string name="speak_vibration_off">Vibration off</string>
+    <string name="speak_delay">Typing delay %1$d</string>
+    <string name="speak_unknown">Unknown</string>
+    <string name="speak_cancelled">Cancelled</string>
+    <string name="speak_voice_unavailable">Voice typing is not turned on</string>
+    <string name="speak_dots">Dots %1$s</string>
+    <string name="speak_space">Space</string>
+    <string name="speak_enter">Enter</string>
+    <string name="speak_delete">Delete</string>
+    <string name="speak_deleted">Deleted ^1</string>
+    <string name="speak_capital">Capital ^1</string>
+
+    <string name="symbol_comma">Comma</string>
+    <string name="symbol_semicolon">Semicolon</string>
+    <string name="symbol_colon">Colon</string>
+    <string name="symbol_period">Period</string>
+    <string name="symbol_question">Question mark</string>
+    <string name="symbol_exclamation">Exclamation mark</string>
+    <string name="symbol_apostrophe">Apostrophe</string>
+    <string name="symbol_hyphen">Hyphen</string>
+    <string name="symbol_quote">Quote</string>
+    <string name="symbol_left_parenthesis">Left parenthesis</string>
+    <string name="symbol_right_parenthesis">Right parenthesis</string>
+    <string name="symbol_slash">Slash</string>
+    <string name="symbol_backslash">Backslash</string>
 </resources>

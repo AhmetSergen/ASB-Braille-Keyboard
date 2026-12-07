@@ -1,0 +1,42 @@
+package com.asb.asbkeyboard.settings
+
+import com.asb.asbkeyboard.braille.OptionAction
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class KeyboardSettingsTest {
+    @Test
+    fun defaultsMatchTheOriginalKeyboard() {
+        val settings = KeyboardSettings()
+        assertTrue(settings.speech)
+        assertTrue(settings.vibration)
+        assertEquals(1000L, settings.typingDelayMillis)
+        assertTrue(settings.micButton)
+    }
+
+    @Test
+    fun togglesFlipOnlyTheirOwnSwitch() {
+        val settings = KeyboardSettings()
+        val noSpeech = settings.with(OptionAction.TOGGLE_SPEECH)
+        assertFalse(noSpeech.speech)
+        assertTrue(noSpeech.vibration)
+        assertTrue(noSpeech.with(OptionAction.TOGGLE_SPEECH).speech)
+
+        val noVibration = settings.with(OptionAction.TOGGLE_VIBRATION)
+        assertFalse(noVibration.vibration)
+        assertTrue(noVibration.speech)
+        assertTrue(noVibration.with(OptionAction.TOGGLE_VIBRATION).vibration)
+    }
+
+    @Test
+    fun delayStaysBetweenATenthAndOneAndAHalfSeconds() {
+        var settings = KeyboardSettings()
+        repeat(20) { settings = settings.with(OptionAction.DELAY_UP) }
+        assertEquals(1500L, settings.typingDelayMillis)
+        repeat(20) { settings = settings.with(OptionAction.DELAY_DOWN) }
+        assertEquals(100L, settings.typingDelayMillis)
+        assertEquals(200L, settings.with(OptionAction.DELAY_UP).typingDelayMillis)
+    }
+}

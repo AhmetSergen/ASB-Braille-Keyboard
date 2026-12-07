@@ -1,0 +1,56 @@
+package com.asb.asbkeyboard.settings
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import java.io.IOException
+
+/** One store per process, shared by the keyboard service and the settings screen. */
+private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+/** Persists [KeyboardSettings], so they survive the keyboard service being restarted. */
+class SettingsRepository(context: Context) {
+    private val store = context.applicationContext.settingsStore
+
+    val settings: Flow<KeyboardSettings> = store.data
+        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+        .map { it.toSettings() }
+
+    suspend fun update(transform: (KeyboardSettings) -> KeyboardSettings) {
+        store.edit { preferences ->
+            val updated = transform(preferences.toSettings())
+            preferences[SPEECH] = updated.speech
+            preferences[VIBRATION] = updated.vibration
+            preferences[TYPING_DELAY] = TypingDelay.clamp(updated.typingDelay)
+            preferences[ERROR_TOLERANCE] = updated.errorTolerance
+            preferences[MIC_BUTTON] = updated.micButton
+        }
+    }
+
+    private fun Preferences.toSettings(): KeyboardSettings {
+        val defaults = KeyboardSettings()
+        return KeyboardSettings(
+            speech = this[SPEECH] ?: defaults.speech,
+            vibration = this[VIBRATION] ?: defaults.vibration,
+            typingDelay = TypingDelay.clamp(this[TYPING_DELAY] ?: defaults.typingDelay),
+            errorTolerance = this[ERROR_TOLERANCE] ?: defaults.errorTolerance,
+            micButton = this[MIC_BUTTON] ?: defaults.micButton,
+        )
+    }
+
+    private companion object {
+        val SPEECH = booleanPreferencesKey("speech")
+        val VIBRATION = booleanPreferencesKey("vibration")
+        val TYPING_DELAY = intPreferencesKey("typing_delay")
+        val ERROR_TOLERANCE = booleanPreferencesKey("error_tolerance")
+        val MIC_BUTTON = booleanPreferencesKey("mic_button")
+    }
+}
