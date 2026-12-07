@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The subtype chooses the braille table and the speech language. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.asb.asbkeyboard.settings.SettingsActivity"
     android:supportsSwitchingToNextInputMethod="true">
     <subtype
         android:label="@string/subtype_english"

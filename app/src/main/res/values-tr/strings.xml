@@ -3,6 +3,28 @@
     <string name="keyboard_description">Braille klavyesi. Bir Braille karakterinin noktalarına dokunun, sol üst 1 numaralı noktadır. Boşluk için sağa, silmek için sola, giriş için yukarı, kapatmak için aşağı kaydırın.</string>
     <string name="status_options">Ayarlar</string>
 
+    <!-- Ayarlar ekranı -->
+    <string name="settings_setup">Kurulum</string>
+    <string name="settings_step_enable">1. ASB Braille Keyboard\'u etkinleştirin</string>
+    <string name="settings_step_enable_button">Klavye ayarlarını aç</string>
+    <string name="settings_step_select">2. Geçerli klavye yapın</string>
+    <string name="settings_step_select_button">Klavye seç</string>
+    <string name="settings_status_done">Tamam</string>
+    <string name="settings_status_todo">Henüz değil</string>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_speech">Yazılan karakterleri seslendir</string>
+    <string name="settings_speech_summary">Mod değişiklikleri ve ayarlar her zaman seslendirilir. Şifre alanlarında karakterler asla seslendirilmez.</string>
+    <string name="settings_vibration">Titreşim</string>
+    <string name="settings_tolerance">Hata toleransı</string>
+    <string name="settings_tolerance_summary">Sınıra yakın bir dokunuş, büyük olasılıkla kastedilmişse komşu nokta için de sayılır.</string>
+    <string name="settings_delay">Yazma gecikmesi</string>
+    <string name="settings_delay_summary">Son dokunuştan sonra karakter yazılmadan önce ne kadar beklenecek.</string>
+    <string name="settings_delay_value">%1$.1f sn</string>
+    <string name="settings_try">Deneyin</string>
+    <string name="settings_try_hint">Buraya yazın</string>
+    <string name="settings_help_title">Nasıl yazılır</string>
+    <string name="settings_help">Bir Braille karakterinin noktalarına istediğiniz sırayla dokunun: sol tarafta yukarıdan aşağıya 1, 2, 3; sağ tarafta 4, 5, 6. Dokunmayı bıraktığınızda karakter yazılır. Birden fazla noktaya aynı anda dokunabilirsiniz.\n\nBoşluk için sağa, silmek için sola, giriş için yukarı, klavyeyi kapatmak için aşağı kaydırın.\n\nBüyük harf: 6 numaralı nokta (tüm kelime için iki kez). Rakamlar: 3456. Tekrar harflere dönmek için: 56.\n\nAyarlar: altı noktanın tümü. Ardından 4 veya 1 seslendirmeyi açar veya kapatır, 5 veya 2 daha yavaş veya daha hızlı yazdırır, 6 veya 3 titreşimi açar veya kapatır. Kapatmak için yine altı noktanın tümü.\n\nKlavyede İngilizce ve Türkçe Braille vardır. Aralarında ekranın altındaki dil düğmesiyle geçiş yapın.</string>
+
     <!-- Sesli geri bildirim. ^1 seslendirilen karakterle değiştirilir. -->
     <string name="speak_single_caps">Büyük harf</string>
     <string name="speak_word_caps">Büyük harf kelime</string>

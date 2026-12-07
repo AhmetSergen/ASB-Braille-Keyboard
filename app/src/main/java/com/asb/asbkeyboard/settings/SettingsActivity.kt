@@ -1,0 +1,287 @@
+package com.asb.asbkeyboard.settings
+
+import android.content.ComponentName
+import android.content.Intent
+import android.os.Bundle
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.rememberSliderState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.asb.asbkeyboard.ASBKeyboard
+import com.asb.asbkeyboard.R
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+/**
+ * The app's launcher screen: helps turn the keyboard on, holds its settings and has a field to
+ * try it. It is meant for setup, often with a sighted helper; the keyboard itself needs no screen.
+ */
+class SettingsActivity : ComponentActivity() {
+
+    private data class KeyboardStatus(val enabled: Boolean, val selected: Boolean)
+
+    private val status = mutableStateOf(KeyboardStatus(enabled = false, selected = false))
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        val repository = SettingsRepository(this)
+        setContent {
+            AsbTheme {
+                val settings by repository.settings.collectAsStateWithLifecycle(initialValue = KeyboardSettings())
+                val scope = rememberCoroutineScope()
+                val current by status
+                SettingsScreen(
+                    enabled = current.enabled,
+                    selected = current.selected,
+                    settings = settings,
+                    onOpenInputSettings = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
+                    onChooseKeyboard = { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() },
+                    onChange = { transform -> scope.launch { repository.update(transform) } },
+                )
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshStatus()
+    }
+
+    // The keyboard picker is a dialog: the choice is made without leaving this activity.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) refreshStatus()
+    }
+
+    private fun refreshStatus() {
+        val keyboard = ComponentName(this, ASBKeyboard::class.java)
+        val enabled = getSystemService(InputMethodManager::class.java)
+            ?.enabledInputMethodList
+            ?.any { it.component == keyboard } == true
+        val current = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        val selected = current != null && ComponentName.unflattenFromString(current) == keyboard
+        status.value = KeyboardStatus(enabled, selected)
+    }
+}
+
+@Composable
+private fun AsbTheme(content: @Composable () -> Unit) {
+    // Yellow on black, like the keyboard, for low-vision users.
+    val yellow = Color(0xFFFFFF00)
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = yellow,
+            onPrimary = Color.Black,
+            secondary = yellow,
+            onSecondary = Color.Black,
+            background = Color.Black,
+            onBackground = Color.White,
+            surface = Color.Black,
+            onSurface = Color.White,
+            surfaceVariant = Color(0xFF2A2A2A),
+            onSurfaceVariant = Color(0xFFE0E0E0),
+            error = Color(0xFFFF8A80),
+        ),
+        content = content,
+    )
+}
+
+@Composable
+private fun SettingsScreen(
+    enabled: Boolean,
+    selected: Boolean,
+    settings: KeyboardSettings,
+    onOpenInputSettings: () -> Unit,
+    onChooseKeyboard: () -> Unit,
+    onChange: ((KeyboardSettings) -> KeyboardSettings) -> Unit,
+) {
+    Scaffold { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+
+            SectionHeading(stringResource(R.string.settings_setup))
+            SetupStep(
+                title = stringResource(R.string.settings_step_enable),
+                done = enabled,
+                button = stringResource(R.string.settings_step_enable_button),
+                onClick = onOpenInputSettings,
+            )
+            SetupStep(
+                title = stringResource(R.string.settings_step_select),
+                done = selected,
+                button = stringResource(R.string.settings_step_select_button),
+                onClick = onChooseKeyboard,
+            )
+
+            SectionHeading(stringResource(R.string.settings_title))
+            SwitchRow(
+                title = stringResource(R.string.settings_speech),
+                summary = stringResource(R.string.settings_speech_summary),
+                checked = settings.speech,
+                onCheckedChange = { on -> onChange { it.copy(speech = on) } },
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_vibration),
+                summary = null,
+                checked = settings.vibration,
+                onCheckedChange = { on -> onChange { it.copy(vibration = on) } },
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_tolerance),
+                summary = stringResource(R.string.settings_tolerance_summary),
+                checked = settings.errorTolerance,
+                onCheckedChange = { on -> onChange { it.copy(errorTolerance = on) } },
+            )
+            DelaySlider(
+                delay = settings.typingDelay,
+                onDelayChange = { delay -> onChange { it.copy(typingDelay = delay) } },
+            )
+
+            SectionHeading(stringResource(R.string.settings_try))
+            var text by rememberSaveable { mutableStateOf("") }
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.settings_try_hint)) },
+                minLines = 3,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            SectionHeading(stringResource(R.string.settings_help_title))
+            Text(stringResource(R.string.settings_help), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun SectionHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .semantics { heading() },
+    )
+}
+
+@Composable
+private fun SetupStep(title: String, done: Boolean, button: String, onClick: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Read as one item by TalkBack: "1. Turn on ..., Done".
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(
+                text = stringResource(if (done) R.string.settings_status_done else R.string.settings_status_todo),
+                color = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(button) }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, summary: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    // The whole row is one switch, so it is a large touch target and one TalkBack item.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (summary != null) {
+                Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun DelaySlider(delay: Int, onDelayChange: (Int) -> Unit) {
+    // Moves freely while dragging and is saved once, when released.
+    val slider = rememberSliderState(
+        value = delay.toFloat(),
+        steps = TypingDelay.MAX - TypingDelay.MIN - 1,
+        trackRange = TypingDelay.MIN.toFloat()..TypingDelay.MAX.toFloat(),
+    )
+    // Follow changes made elsewhere, for example with the keyboard's options menu.
+    LaunchedEffect(delay) { slider.value = delay.toFloat() }
+    val shown = stringResource(R.string.settings_delay_value, slider.value.roundToInt() / 10f)
+    Column {
+        Text(stringResource(R.string.settings_delay), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.settings_delay_summary),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Slider(
+                state = slider,
+                onValueChange = { slider.value = it },
+                onValueChangeFinished = { onDelayChange(slider.value.roundToInt()) },
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { stateDescription = shown },
+            )
+            Text(shown, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 16.dp))
+        }
+    }
+}
