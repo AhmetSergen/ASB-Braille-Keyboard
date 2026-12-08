@@ -27,7 +27,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -49,12 +47,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.asb.asbkeyboard.ASBKeyboard
 import com.asb.asbkeyboard.BuildConfig
 import com.asb.asbkeyboard.R
+import com.asb.asbkeyboard.learn.LearnActivity
+import com.asb.asbkeyboard.ui.AsbTheme
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
  * The app's launcher screen: helps turn the keyboard on, holds its settings and has a field to
  * try it. It is meant for setup, often with a sighted helper; the keyboard itself needs no screen.
+ * A button at the top opens the chart of braille characters ([LearnActivity]).
  */
 class SettingsActivity : ComponentActivity() {
 
@@ -75,6 +76,7 @@ class SettingsActivity : ComponentActivity() {
                     enabled = current.enabled,
                     selected = current.selected,
                     settings = settings,
+                    onOpenLearn = { startActivity(Intent(this, LearnActivity::class.java)) },
                     onOpenInputSettings = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
                     onChooseKeyboard = { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() },
                     onChange = { transform -> scope.launch { repository.update(transform) } },
@@ -107,32 +109,11 @@ class SettingsActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AsbTheme(content: @Composable () -> Unit) {
-    // Yellow on black, like the keyboard, for low-vision users.
-    val yellow = Color(0xFFFFFF00)
-    MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = yellow,
-            onPrimary = Color.Black,
-            secondary = yellow,
-            onSecondary = Color.Black,
-            background = Color.Black,
-            onBackground = Color.White,
-            surface = Color.Black,
-            onSurface = Color.White,
-            surfaceVariant = Color(0xFF2A2A2A),
-            onSurfaceVariant = Color(0xFFE0E0E0),
-            error = Color(0xFFFF8A80),
-        ),
-        content = content,
-    )
-}
-
-@Composable
 private fun SettingsScreen(
     enabled: Boolean,
     selected: Boolean,
     settings: KeyboardSettings,
+    onOpenLearn: () -> Unit,
     onOpenInputSettings: () -> Unit,
     onChooseKeyboard: () -> Unit,
     onChange: ((KeyboardSettings) -> KeyboardSettings) -> Unit,
@@ -158,6 +139,9 @@ private fun SettingsScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            OutlinedButton(onClick = onOpenLearn, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.learn_open))
             }
 
             SectionHeading(stringResource(R.string.settings_setup))

@@ -39,6 +39,29 @@
     <string name="settings_help_title">How to type</string>
     <string name="settings_help">Touch the dots of a braille character, in any order: 1, 2, 3 down the left side and 4, 5, 6 down the right. When you stop touching, the character is typed. You can touch several dots at once.\n\nOr trace it: rest your finger on one dot for a moment, then slide it through the other dots and lift. A quick slide without the rest is a command instead.\n\nSwipe right for space, left to delete, up for Enter, down to close the keyboard. The microphone button in the bottom right corner starts voice typing; when you stop speaking, the braille keyboard comes back.\n\nCapital: dot 6 (twice for a whole word). Numbers: dots 3456. Back to letters: dots 56.\n\nOptions: all six dots. Then dot 4 turns speech on or off, dot 1 turns vibration on or off, and 5 or 2 types slower or faster. All six dots again to close. If all six dots are hard to touch, hold one finger still for 6 seconds instead: that opens or closes the menu too.\n\nThe keyboard has English and Turkish braille. Switch between them with the system\'s keyboard switcher.</string>
 
+    <!-- Braille characters screen -->
+    <string name="learn_open">Learn braille characters</string>
+    <string name="learn_title">Braille characters</string>
+    <string name="learn_back">Back</string>
+    <string name="learn_intro">Each braille character is a cell of six dots: 1, 2, 3 down the left side and 4, 5, 6 down the right. The raised dots are filled in yellow: touch those dots on the keyboard to type the character.</string>
+    <string name="learn_letters">Letters</string>
+    <string name="learn_turkish_letters">Turkish letters</string>
+    <string name="learn_turkish_letters_note">Only on the Turkish keyboard.</string>
+    <string name="learn_indicators">Indicators</string>
+    <string name="learn_indicators_note">Typed before the characters they change. Capital twice puts the whole word in capitals.</string>
+    <string name="learn_indicator_capital">Capital</string>
+    <string name="learn_indicator_number">Number</string>
+    <string name="learn_indicator_letter">Back to letters</string>
+    <string name="learn_indicator_options">Options menu</string>
+    <string name="learn_numbers">Numbers</string>
+    <string name="learn_numbers_note">Type the number indicator, dots 3456, first. The digits use the cells of the letters a to j.</string>
+    <string name="learn_punctuation">Punctuation</string>
+    <string name="learn_two_cell">Two-cell symbols</string>
+    <string name="learn_two_cell_note">Type the first cell, then the second.</string>
+    <!-- Read by TalkBack for each character, for example "d, dots 1 4 5". -->
+    <string name="learn_dots">dots %1$s</string>
+    <string name="learn_then">%1$s, then %2$s</string>
+
     <!-- Spoken feedback. ^1 is replaced by a spoken character. -->
     <string name="speak_single_caps">Capital</string>
     <string name="speak_word_caps">Word caps</string>

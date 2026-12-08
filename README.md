@@ -13,6 +13,7 @@ Open "ASB Braille Keyboard" from the app list. Its setup screen has two buttons:
 1. "Open keyboard settings": turn on "ASB Braille Keyboard" in the list of keyboards.<br>
 2. "Choose keyboard": make it the current keyboard.<br>
 The screen shows "Done" next to each step once it is complete, and has a field to try the keyboard.<br>
+The "Learn braille characters" button at the top of the screen opens a chart of every character the keyboard knows: letters, Turkish letters, indicators, numbers, punctuation and two-cell symbols, each drawn as a six-dot cell with its dot numbers. TalkBack reads each one, for example "d, dots 1 4 5".<br>
 This can also be done in the device settings: "Language and Input", "On-screen keyboard", "Manage keyboards" (the user interface may differ from device to device).
 When any text area is focused, the keyboard can be chosen with the "Choose input method" key (usually in the bottom corner of the screen while a keyboard is open).
 
@@ -479,6 +480,7 @@ Uygulama listesinden "ASB Braille Keyboard" açılır. Kurulum ekranında iki d�
 1. "Klavye ayarlarını aç": klavye listesinde "ASB Braille Keyboard" etkinleştirilir.<br>
 2. "Klavye seç": geçerli klavye olarak seçilir.<br>
 Her adım tamamlandığında yanında "Tamam" yazar. Ekranda klavyeyi denemek için bir yazı alanı da vardır.<br>
+Ekranın üstündeki "Braille karakterlerini öğren" düğmesi, klavyenin tanıdığı tüm karakterlerin tablosunu açar: harfler, Türkçe harfler, belirteçler, rakamlar, noktalama işaretleri ve iki hücreli işaretler, her biri nokta numaralarıyla altı noktalı bir hücre olarak çizilir. TalkBack her birini okur, örneğin "d, nokta 1 4 5".<br>
 Bu işlemler cihazın ayarlarından da yapılabilir: "Dil ve Giriş" sekmesinde, "Ekran Klavyesi" sekmesinde, "Klavyeleri yönet" kısmında "ASB Braille Keyboard" aktif hale getirilir.
 Herhangi bir yazı alanına odaklanıldığında "Klavye seç" tuşuna (genellikle klavye açıldığında ekranın alt köşesinde çıkar) basılarak "ASB Braille Keyboard" seçilebilir.
 

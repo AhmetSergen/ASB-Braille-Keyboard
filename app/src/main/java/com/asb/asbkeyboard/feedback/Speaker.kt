@@ -80,7 +80,7 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
 
     /** How a typed character is spoken: symbols by name, letters spelled, capitals marked. */
     fun describe(text: String): CharSequence {
-        SYMBOL_NAMES[text]?.let { return strings.getString(it) }
+        SymbolNames.of(text)?.let { return strings.getString(it) }
         val spelled = SpannableString(text).apply {
             setSpan(TtsSpan.VerbatimBuilder(text).build(), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
@@ -102,23 +102,5 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
 
     private companion object {
         const val UTTERANCE_ID = "asb"
-
-        val SYMBOL_NAMES = mapOf(
-            " " to R.string.speak_space,
-            "\n" to R.string.speak_enter,
-            "," to R.string.symbol_comma,
-            ";" to R.string.symbol_semicolon,
-            ":" to R.string.symbol_colon,
-            "." to R.string.symbol_period,
-            "?" to R.string.symbol_question,
-            "!" to R.string.symbol_exclamation,
-            "'" to R.string.symbol_apostrophe,
-            "-" to R.string.symbol_hyphen,
-            "\"" to R.string.symbol_quote,
-            "(" to R.string.symbol_left_parenthesis,
-            ")" to R.string.symbol_right_parenthesis,
-            "/" to R.string.symbol_slash,
-            "\\" to R.string.symbol_backslash,
-        )
     }
 }

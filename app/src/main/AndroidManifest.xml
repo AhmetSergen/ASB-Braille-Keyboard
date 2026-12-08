@@ -26,6 +26,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Chart of braille characters, opened from the setup screen. Its label is announced by TalkBack. -->
+        <activity
+            android:name=".learn.LearnActivity"
+            android:exported="false"
+            android:label="@string/learn_title"
+            android:parentActivityName=".settings.SettingsActivity" />
+
         <!-- Class name kept as "ASBKeyboard": renaming it would make Android forget that the user enabled this keyboard. -->
         <service
             android:name=".ASBKeyboard"
