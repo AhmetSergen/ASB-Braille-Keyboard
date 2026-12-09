@@ -33,6 +33,13 @@
             android:label="@string/learn_title"
             android:parentActivityName=".settings.SettingsActivity" />
 
+        <!-- Practice game for braille characters, opened from the setup screen. -->
+        <activity
+            android:name=".learn.PracticeActivity"
+            android:exported="false"
+            android:label="@string/practice_title"
+            android:parentActivityName=".settings.SettingsActivity" />
+
         <!-- Class name kept as "ASBKeyboard": renaming it would make Android forget that the user enabled this keyboard. -->
         <service
             android:name=".ASBKeyboard"

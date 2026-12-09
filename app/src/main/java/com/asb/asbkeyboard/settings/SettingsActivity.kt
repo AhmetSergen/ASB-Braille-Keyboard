@@ -48,6 +48,7 @@ import com.asb.asbkeyboard.ASBKeyboard
 import com.asb.asbkeyboard.BuildConfig
 import com.asb.asbkeyboard.R
 import com.asb.asbkeyboard.learn.LearnActivity
+import com.asb.asbkeyboard.learn.PracticeActivity
 import com.asb.asbkeyboard.ui.AsbTheme
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -55,7 +56,8 @@ import kotlin.math.roundToInt
 /**
  * The app's launcher screen: helps turn the keyboard on, holds its settings and has a field to
  * try it. It is meant for setup, often with a sighted helper; the keyboard itself needs no screen.
- * A button at the top opens the chart of braille characters ([LearnActivity]).
+ * Buttons at the top open the chart of braille characters ([LearnActivity]) and the practice game
+ * ([PracticeActivity]).
  */
 class SettingsActivity : ComponentActivity() {
 
@@ -77,6 +79,7 @@ class SettingsActivity : ComponentActivity() {
                     selected = current.selected,
                     settings = settings,
                     onOpenLearn = { startActivity(Intent(this, LearnActivity::class.java)) },
+                    onOpenPractice = { startActivity(Intent(this, PracticeActivity::class.java)) },
                     onOpenInputSettings = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
                     onChooseKeyboard = { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() },
                     onChange = { transform -> scope.launch { repository.update(transform) } },
@@ -114,6 +117,7 @@ private fun SettingsScreen(
     selected: Boolean,
     settings: KeyboardSettings,
     onOpenLearn: () -> Unit,
+    onOpenPractice: () -> Unit,
     onOpenInputSettings: () -> Unit,
     onChooseKeyboard: () -> Unit,
     onChange: ((KeyboardSettings) -> KeyboardSettings) -> Unit,
@@ -142,6 +146,9 @@ private fun SettingsScreen(
             }
             OutlinedButton(onClick = onOpenLearn, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.learn_open))
+            }
+            OutlinedButton(onClick = onOpenPractice, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.practice_open))
             }
 
             SectionHeading(stringResource(R.string.settings_setup))

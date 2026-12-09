@@ -24,6 +24,9 @@ value class Cell(val mask: Int) {
 
     operator fun plus(dot: Int): Cell = Cell(mask or bit(dot))
 
+    /** This cell with [dot] raised if it was flat, or flat if it was raised. */
+    fun toggle(dot: Int): Cell = Cell(mask xor bit(dot))
+
     override fun toString(): String = dots.joinToString("")
 
     companion object {

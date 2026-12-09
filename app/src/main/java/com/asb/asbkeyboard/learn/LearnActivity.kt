@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +15,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -32,11 +28,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -54,6 +47,7 @@ import com.asb.asbkeyboard.braille.Cell
 import com.asb.asbkeyboard.braille.Indicators
 import com.asb.asbkeyboard.feedback.SymbolNames
 import com.asb.asbkeyboard.ui.AsbTheme
+import com.asb.asbkeyboard.ui.TitleBar
 
 /**
  * A chart of the braille characters the keyboard knows, for learning them. It is built from
@@ -158,24 +152,7 @@ private fun LearnScreen(onBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            Row(
-                modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = stringResource(R.string.learn_back),
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.learn_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier
-                        .padding(start = 4.dp)
-                        .semantics { heading() },
-                )
-            }
+            TitleBar(stringResource(R.string.learn_title), onBack)
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 96.dp),
                 modifier = Modifier.fillMaxSize(),
@@ -249,27 +226,6 @@ private fun EntryCard(entry: Entry) {
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-/** Draws a cell as on paper: dots 1, 2, 3 down the left, 4, 5, 6 down the right; raised dots filled. */
-@Composable
-private fun BrailleCell(cell: Cell) {
-    val raised = MaterialTheme.colorScheme.primary
-    val flat = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-    Canvas(Modifier.size(width = 40.dp, height = 60.dp)) {
-        val radius = size.width / 5f
-        val outline = Stroke(width = 1.5.dp.toPx())
-        for (dot in 1..6) {
-            val column = (dot - 1) / 3
-            val row = (dot - 1) % 3
-            val center = Offset(size.width * (2 * column + 1) / 4f, size.height * (2 * row + 1) / 6f)
-            if (dot in cell) {
-                drawCircle(raised, radius, center)
-            } else {
-                drawCircle(flat, radius - outline.width / 2, center, style = outline)
             }
         }
     }

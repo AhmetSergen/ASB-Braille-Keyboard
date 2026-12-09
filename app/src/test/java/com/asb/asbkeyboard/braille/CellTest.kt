@@ -21,6 +21,14 @@ class CellTest {
         assertEquals(Cell.of(2, 3, 6), cell + 3)
     }
 
+    @Test
+    fun toggleRaisesAndLowers() {
+        val cell = Cell.of(1, 4)
+        assertEquals(Cell.of(1, 4, 5), cell.toggle(5))
+        assertEquals(Cell.of(4), cell.toggle(1))
+        assertEquals(cell, cell.toggle(2).toggle(2))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsDotSeven() {
         Cell.of(7)

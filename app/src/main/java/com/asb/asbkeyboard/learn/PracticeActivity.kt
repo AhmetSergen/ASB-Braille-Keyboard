@@ -1,0 +1,593 @@
+package com.asb.asbkeyboard.learn
+
+import android.content.res.Resources
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.VerbatimTtsAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.asb.asbkeyboard.R
+import com.asb.asbkeyboard.braille.BrailleTable
+import com.asb.asbkeyboard.braille.Cell
+import com.asb.asbkeyboard.feedback.SymbolNames
+import com.asb.asbkeyboard.ui.AsbTheme
+import com.asb.asbkeyboard.ui.TitleBar
+
+/**
+ * A small game for practising braille, opened from the setup screen. It has two modes:
+ * read 10 cells and type their characters, or see a character and fill in its dots.
+ * The characters and the rules come from [Practice].
+ */
+class PracticeActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        setContent {
+            AsbTheme {
+                PracticeScreen(onBack = ::finish)
+            }
+        }
+    }
+}
+
+private enum class Mode(@StringRes val label: Int) {
+    LETTER(R.string.practice_mode_letter),
+    BRAILLE(R.string.practice_mode_braille),
+}
+
+@Composable
+private fun PracticeScreen(onBack: () -> Unit) {
+    var mode by rememberSaveable { mutableStateOf(Mode.LETTER) }
+    // Follows the phone's own language, not a language chosen for this app alone:
+    // on when the phone is in Turkish, off otherwise.
+    var includeTurkish by rememberSaveable {
+        mutableStateOf(Practice.turkishByDefault(Resources.getSystem().configuration.locales[0]))
+    }
+    val table = Practice.table(includeTurkish)
+    val pool = remember(table) { Practice.pool(table) }
+    Scaffold { padding ->
+        // The whole game fits on the screen without scrolling: the dots and cells take the room
+        // that is left. The keyboard pushes the screen up, so the answer field stays in view.
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding(),
+        ) {
+            TitleBar(stringResource(R.string.practice_title), onBack)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // While an answer is typed, the keyboard leaves little room: the cells matter then, not these.
+                if (!keyboardOpen()) {
+                    ModeChooser(mode, onModeChange = { mode = it })
+                    TurkishSwitch(includeTurkish, onChange = { includeTurkish = it })
+                }
+                // Another mode or alphabet starts a new game.
+                key(mode, includeTurkish) {
+                    when (mode) {
+                        Mode.LETTER -> LetterGame(table, pool)
+                        Mode.BRAILLE -> BrailleGame(pool)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeChooser(mode: Mode, onModeChange: (Mode) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val modes = Mode.entries
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        modes.forEachIndexed { index, choice ->
+            SegmentedButton(
+                selected = choice == mode,
+                onClick = { onModeChange(choice) },
+                shape = SegmentedButtonDefaults.itemShape(index, modes.size),
+                // Yellow on black like the rest of the app, rather than the theme's default container colors.
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = colors.primary,
+                    activeContentColor = colors.onPrimary,
+                    activeBorderColor = colors.primary,
+                    inactiveContainerColor = colors.surface,
+                    inactiveContentColor = colors.onSurface,
+                    inactiveBorderColor = colors.primary,
+                ),
+            ) {
+                Text(stringResource(choice.label))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TurkishSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    // The whole row is one switch, so it is a large touch target and one TalkBack item.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(end = 16.dp),
+        ) {
+            Text(stringResource(R.string.practice_turkish), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.practice_turkish_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** Whether the system keyboard is on screen. */
+@Composable
+private fun keyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
+private fun newQuestions(pool: Map<Char, Cell>): String = Practice.questions(pool).joinToString("")
+
+/** Guess the letter: a series of cells, typed as characters in one field. */
+@Composable
+private fun ColumnScope.LetterGame(table: BrailleTable, pool: Map<Char, Cell>) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    // Kept as text so it survives rotation; every character of the pool has one cell.
+    var questions by rememberSaveable { mutableStateOf(newQuestions(pool)) }
+    var typed by rememberSaveable { mutableStateOf("") }
+    var checked by rememberSaveable { mutableStateOf(false) }
+    val expected = questions.toList()
+    val answer = Practice.normalize(typed, table.locale)
+    val results = Practice.checkTyped(expected, typed, table.locale)
+
+    fun check() {
+        if (typed.isBlank()) return
+        checked = true
+        keyboard?.hide()
+    }
+
+    if (!keyboardOpen()) {
+        Text(
+            stringResource(R.string.practice_letter_intro, Practice.LENGTH),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+    // The cells take the room that is left. It is enough on a phone; only while the system
+    // keyboard is open on a small screen can they need to scroll inside their own area.
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        // Braille is written left to right in every language, so the series is never mirrored.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                expected.forEachIndexed { index, char ->
+                    SeriesCell(
+                        number = index + 1,
+                        cell = pool.getValue(char),
+                        char = char,
+                        typed = answer.getOrNull(index),
+                        checked = checked,
+                    )
+                }
+            }
+        }
+    }
+    OutlinedTextField(
+        value = typed,
+        onValueChange = { typed = it },
+        readOnly = checked,
+        singleLine = true,
+        label = { Text(stringResource(R.string.practice_answer_hint)) },
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { check() }),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    val summary = if (checked) stringResource(R.string.practice_series_score, results.count { it }, Practice.LENGTH) else ""
+    Announcement(AnnotatedString(summary), Modifier.height(40.dp)) {
+        Text(summary, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+    }
+    // One button that changes its job, so TalkBack focus stays on it.
+    if (!checked) {
+        Button(onClick = { check() }, enabled = typed.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.practice_check))
+        }
+    } else {
+        Button(
+            onClick = {
+                questions = newQuestions(pool)
+                typed = ""
+                checked = false
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.practice_new_series))
+        }
+    }
+}
+
+/** One cell of the series; once checked, what was typed for it, and the right character if that was wrong. */
+@Composable
+private fun SeriesCell(number: Int, cell: Cell, char: Char, typed: Char?, checked: Boolean) {
+    val resources = LocalResources.current
+    val colors = MaterialTheme.colorScheme
+    val correct = typed == char
+    val description = buildAnnotatedString {
+        append(resources.getString(R.string.practice_cell, number))
+        append(", ")
+        append(resources.dots(cell))
+        if (checked) {
+            append(", ")
+            if (typed == null) {
+                append(resources.getString(R.string.practice_not_typed))
+            } else {
+                append(resources.withCharacter(R.string.practice_typed, typed))
+            }
+            append(", ")
+            if (correct) {
+                append(resources.getString(R.string.practice_correct))
+            } else {
+                append(resources.getString(R.string.practice_wrong))
+                append(", ")
+                append(resources.withCharacter(R.string.practice_it_is, char))
+            }
+        }
+    }
+    Column(
+        modifier = Modifier.clearAndSetSemantics { text = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        BrailleCell(cell)
+        if (checked) {
+            Text(
+                text = if (correct) "$typed ✓" else listOfNotNull(typed, '✗').joinToString(" "),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (correct) colors.primary else colors.error,
+            )
+            if (!correct) {
+                // The right character, on yellow.
+                Text(
+                    text = char.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onPrimary,
+                    modifier = Modifier
+                        .background(colors.primary, MaterialTheme.shapes.small)
+                        .padding(horizontal = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Guess the braille: one character at a time, answered by filling in the dots of a cell. */
+@Composable
+private fun ColumnScope.BrailleGame(pool: Map<Char, Cell>) {
+    val resources = LocalResources.current
+    val colors = MaterialTheme.colorScheme
+    var questions by rememberSaveable { mutableStateOf(newQuestions(pool)) }
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    var score by rememberSaveable { mutableIntStateOf(0) }
+    var mask by rememberSaveable { mutableIntStateOf(0) }
+    var sent by rememberSaveable { mutableStateOf(false) }
+    // Null once every question is answered.
+    val char = questions.getOrNull(index)
+    val answer = char?.let(pool::getValue)
+    val filled = Cell(mask)
+    val correct = filled == answer
+
+    if (char != null) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(stringResource(R.string.practice_round, index + 1, Practice.LENGTH), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.practice_score, score), style = MaterialTheme.typography.titleMedium)
+        }
+        Text(stringResource(R.string.practice_braille_intro), style = MaterialTheme.typography.bodyLarge)
+        // The character beside its cell, as in the chart. The dots get all the height that is left.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TargetCharacter(char, Modifier.weight(1f))
+            DotPicker(
+                cell = filled,
+                enabled = !sent,
+                onToggle = { dot -> mask = filled.toggle(dot).mask },
+                modifier = Modifier
+                    .weight(1.5f)
+                    .fillMaxHeight(),
+            )
+        }
+    } else {
+        Spacer(Modifier.weight(1f))
+    }
+
+    val shown = when {
+        char == null -> stringResource(R.string.practice_final, score, Practice.LENGTH)
+        !sent -> ""
+        correct -> stringResource(R.string.practice_correct)
+        else -> stringResource(R.string.practice_wrong)
+    }
+    val wrongAnswer = if (sent && !correct) answer else null
+    val spoken = if (char != null && wrongAnswer != null) {
+        buildAnnotatedString {
+            append(shown)
+            append(", ")
+            append(resources.withCharacter(R.string.practice_character_is, char, resources.dots(wrongAnswer)))
+        }
+    } else {
+        AnnotatedString(shown)
+    }
+    // Always the same height, so the dots do not shrink when the result appears.
+    Announcement(spoken, Modifier.height(72.dp)) {
+        if (wrongAnswer != null) BrailleCell(wrongAnswer)
+        Column {
+            Text(
+                text = shown,
+                style = MaterialTheme.typography.headlineSmall,
+                color = if (wrongAnswer != null) colors.error else colors.primary,
+            )
+            if (wrongAnswer != null) {
+                Text(
+                    text = stringResource(R.string.practice_correct_answer, resources.dots(wrongAnswer)),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    when {
+        char == null -> Button(
+            onClick = {
+                questions = newQuestions(pool)
+                index = 0
+                score = 0
+                mask = 0
+                sent = false
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.practice_play_again))
+        }
+        !sent -> Button(
+            onClick = {
+                sent = true
+                if (correct) score++
+            },
+            enabled = !filled.isEmpty,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.practice_send))
+        }
+        else -> Button(
+            onClick = {
+                index++
+                mask = 0
+                sent = false
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.practice_next))
+        }
+    }
+}
+
+/** The character to write, large; punctuation also by name. Read out when the next question comes. */
+@Composable
+private fun TargetCharacter(char: Char, modifier: Modifier = Modifier) {
+    val resources = LocalResources.current
+    val name = SymbolNames.of(char.toString())
+    Column(
+        modifier = modifier.clearAndSetSemantics {
+            text = spoken(resources, char)
+            liveRegion = LiveRegionMode.Polite
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(char.toString(), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
+        if (name != null) {
+            Text(
+                text = stringResource(name),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+/**
+ * Six dots to touch, laid out as on paper: 1, 2, 3 down the left, 4, 5, 6 down the right.
+ * They are as large as the space allows, so they are easy to hit on any screen.
+ */
+@Composable
+private fun DotPicker(cell: Cell, enabled: Boolean, onToggle: (Int) -> Unit, modifier: Modifier = Modifier) {
+    // Braille is written left to right in every language, so the cell is never mirrored.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+            val gap = 12.dp
+            val size = minOf((maxHeight - gap * 2) / 3, (maxWidth - gap * 2) / 2, MAX_DOT).coerceAtLeast(MIN_DOT)
+            Row(horizontalArrangement = Arrangement.spacedBy(gap * 2)) {
+                for (column in 0..1) {
+                    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                        for (row in 0..2) {
+                            val dot = column * 3 + row + 1
+                            Dot(dot, size, raised = dot in cell, enabled = enabled, onToggle = { onToggle(dot) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Dots never get smaller than a comfortable touch target, nor huge on tablets. */
+private val MIN_DOT = 48.dp
+private val MAX_DOT = 96.dp
+
+/** One dot: a checkbox for TalkBack ("Dot 1, checked"), filled in yellow when raised. */
+@Composable
+private fun Dot(dot: Int, size: Dp, raised: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val label = stringResource(R.string.practice_dot, dot)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(if (raised) colors.primary else Color.Transparent)
+            .border(2.dp, if (raised) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.6f), CircleShape)
+            .semantics { contentDescription = label }
+            .toggleable(value = raised, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() }),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = dot.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            color = if (raised) colors.onPrimary else colors.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+/**
+ * A result area that TalkBack reads out when it changes, so the result is heard without moving
+ * focus away from the button. It stays in place while empty: a live region is only announced
+ * when its text changes, not when it first appears.
+ */
+@Composable
+private fun Announcement(spoken: AnnotatedString, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {
+                if (spoken.isNotEmpty()) text = spoken
+                liveRegion = LiveRegionMode.Polite
+            },
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+private fun Resources.dots(cell: Cell): String = getString(R.string.learn_dots, cell.dots.joinToString(" "))
+
+/** [char] as TalkBack should read it: punctuation by name, letters spelled, so "a" is not read as a word. */
+private fun spoken(resources: Resources, char: Char): AnnotatedString = buildAnnotatedString {
+    val name = SymbolNames.of(char.toString())
+    if (name != null) {
+        append(resources.getString(name))
+    } else {
+        pushTtsAnnotation(VerbatimTtsAnnotation(char.toString()))
+        append(char)
+        pop()
+    }
+}
+
+/** The string [id], with [char] as its first argument read as by [spoken], and [args] after it. */
+private fun Resources.withCharacter(@StringRes id: Int, char: Char, vararg args: Any): AnnotatedString {
+    val text = getString(id, CHARACTER_MARK, *args)
+    val at = text.indexOf(CHARACTER_MARK)
+    return buildAnnotatedString {
+        append(text.substring(0, at))
+        append(spoken(this@withCharacter, char))
+        append(text.substring(at + CHARACTER_MARK.length))
+    }
+}
+
+/** Stands in for the character while a string is formatted; it never appears in the strings themselves. */
+private const val CHARACTER_MARK = "￼"
