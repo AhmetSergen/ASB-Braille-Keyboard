@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityManager
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.Insets
 import androidx.core.util.forEach
 import androidx.core.util.isEmpty
 import androidx.core.util.isNotEmpty
@@ -26,6 +27,7 @@ import com.asb.asbkeyboard.braille.Touch
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * The keyboard surface, replacing the deprecated KeyboardView. It fills the screen with the six
@@ -86,6 +88,22 @@ class BrailleInputView(context: Context) : View(context) {
                 invalidate()
             }
         }
+
+    /**
+     * The part of the screen's height the keyboard takes: 1 for the whole screen, less to keep
+     * the app being typed in visible above it. It never gets shorter than [MIN_HEIGHT_DP].
+     */
+    var heightFraction = 1f
+        set(value) {
+            if (field != value) {
+                field = value
+                updatePadding()
+                requestLayout()
+            }
+        }
+
+    /** The system bars and display cutout, kept so the padding can follow [heightFraction]. */
+    private var bars = Insets.NONE
 
     /** Whether the microphone button is shown in the bottom right corner, over part of dot 6. */
     var micVisible = true
@@ -168,19 +186,31 @@ class BrailleInputView(context: Context) : View(context) {
         contentDescription = context.getString(R.string.keyboard_description)
         setBackgroundColor(backgroundColor)
         // Keep the zones out from under the status bar, navigation bar and display cutout.
-        ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+        ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+            bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            updatePadding()
             insets
         }
     }
 
+    /** Only a full screen keyboard reaches up to the status bar; a shorter one starts below it. */
+    private fun updatePadding() {
+        setPadding(bars.left, if (heightFraction >= 1f) bars.top else 0, bars.right, bars.bottom)
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // Take all the height the input method window offers: the keyboard is full screen.
+        // The input method window offers the whole screen's height: take all of it, or the chosen part.
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val height = when (MeasureSpec.getMode(heightMeasureSpec)) {
+        val available = when (MeasureSpec.getMode(heightMeasureSpec)) {
             MeasureSpec.UNSPECIFIED -> resources.displayMetrics.heightPixels
             else -> MeasureSpec.getSize(heightMeasureSpec)
+        }
+        val height = if (heightFraction >= 1f) {
+            available
+        } else {
+            // Rows big enough to touch even at a quarter of a landscape screen.
+            val minimum = dp(MIN_HEIGHT_DP).roundToInt() + paddingBottom
+            (available * heightFraction).roundToInt().coerceAtLeast(minimum).coerceAtMost(available)
         }
         setMeasuredDimension(width, height)
     }
@@ -193,8 +223,13 @@ class BrailleInputView(context: Context) : View(context) {
             (width - paddingRight).toFloat(),
             (height - paddingBottom).toFloat(),
         )
-        // 72 dp square, smaller on short screens so it never reaches dot 6's label.
-        val side = min(dp(72f), min(grid.width() / 2, grid.height() / 3) * 0.36f)
+        // 72 dp square, smaller on short screens so it never reaches dot 6's label, but never below
+        // a 48 dp touch target: on the quarter screen keyboard dot 6's zone is wide and low, and the
+        // ring is clear of a button that size. Always well inside the zone's height.
+        val rowHeight = grid.height() / 3
+        val side = min(dp(72f), min(grid.width() / 2, rowHeight) * 0.36f)
+            .coerceAtLeast(dp(48f))
+            .coerceAtMost(rowHeight * 0.8f)
         micRect.set(grid.right - side, grid.bottom - side, grid.right, grid.bottom)
         val corner = side * 0.3f
         micArc.set(micRect.left, micRect.top, micRect.left + 2 * corner, micRect.top + 2 * corner)
@@ -468,6 +503,9 @@ class BrailleInputView(context: Context) : View(context) {
     companion object {
         /** How long a finger must rest without moving to open or close the options menu. */
         const val LONG_HOLD_MILLIS = 6_000L
+
+        /** The shortest a keyboard that is not full screen gets: three rows of 60 dp. */
+        private const val MIN_HEIGHT_DP = 180f
 
         /** A swipe is a movement of at least a quarter of the keyboard's shorter side. */
         private const val SWIPE_FRACTION = 0.25f

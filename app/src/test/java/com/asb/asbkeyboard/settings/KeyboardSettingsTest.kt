@@ -14,6 +14,14 @@ class KeyboardSettingsTest {
         assertTrue(settings.vibration)
         assertEquals(1000L, settings.typingDelayMillis)
         assertTrue(settings.micButton)
+        assertTrue(settings.fullScreen)
+        assertEquals(1f, settings.heightFraction)
+    }
+
+    @Test
+    fun notFullScreenIsAQuarterOfTheScreen() {
+        assertEquals(1f, KeyboardSettings(fullScreen = true).heightFraction)
+        assertEquals(0.25f, KeyboardSettings(fullScreen = false).heightFraction)
     }
 
     @Test

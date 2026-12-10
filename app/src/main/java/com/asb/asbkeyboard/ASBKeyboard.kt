@@ -85,12 +85,16 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     override fun onCreateInputView(): View = BrailleInputView(this).also { view ->
         view.listener = this
         view.errorTolerance = settings.errorTolerance
+        view.heightFraction = settings.heightFraction
         inputView = view
         updateStatus()
         updateMic()
     }
 
-    /** Never switch to the landscape "extract" editor: the keyboard always uses the whole screen. */
+    /**
+     * Never switch to the landscape "extract" editor: the keyboard draws over the app itself,
+     * on the whole screen or on the part of it chosen in the settings.
+     */
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
@@ -360,6 +364,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         speaker.echoEnabled = newSettings.speech
         haptics.enabled = newSettings.vibration
         inputView?.errorTolerance = newSettings.errorTolerance
+        inputView?.heightFraction = newSettings.heightFraction
         updateMic()
     }
 

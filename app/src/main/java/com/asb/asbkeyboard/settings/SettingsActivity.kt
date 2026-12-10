@@ -193,6 +193,12 @@ private fun SettingsScreen(
                 checked = settings.micButton,
                 onCheckedChange = { on -> onChange { it.copy(micButton = on) } },
             )
+            SwitchRow(
+                title = stringResource(R.string.settings_full_screen),
+                summary = stringResource(R.string.settings_full_screen_summary),
+                checked = settings.fullScreen,
+                onCheckedChange = { on -> onChange { it.copy(fullScreen = on) } },
+            )
             DelaySlider(
                 delay = settings.typingDelay,
                 onDelayChange = { delay -> onChange { it.copy(typingDelay = delay) } },

@@ -22,6 +22,7 @@ When any text area is focused, the keyboard can be chosen with the "Choose input
 
 While the keyboard is in use, the desired text must be specified in accordance with the Braille writing system.<br>
 The keyboard divides the phone screen into 6 sections as 3 rows and 2 columns as a full screen.<br>
+With the "Full screen keyboard" switch on the setup screen turned off, the keyboard takes only the bottom quarter of the screen, so the app being typed in stays visible above it.<br>
 These sections are represented by the numbers 1, 2, 3 from top left to bottom left and 4, 5, 6 from top right to bottom right, as in the Braille writing system.<br>
 The process of specifying the Braille sign of the character to be typed on the keyboard is called "portrayal".<br>
 In order to make a portray on the keyboard, the areas on the screen must be touched one by one, corresponding to the raised dots in the Braille sign of the character to be used within a certain period of time.<br>
@@ -490,6 +491,7 @@ Herhangi bir yazı alanına odaklanıldığında "Klavye seç" tuşuna (genellik
 
 Klavye kullanımda iken, yazılmak istenilen yazı Braille yazı sistemine uygun şekilde belirtilmelidir.<br>
 Klavye telefon ekranını tam ekran olarak 3 satır ve 2 sütun olarak 6 bölgeye ayırır.<br>
+Kurulum ekranındaki "Tam ekran klavye" anahtarı kapatılırsa klavye ekranın yalnızca alt çeyreğini kaplar; böylece yazılan uygulama klavyenin üstünde görünür kalır.<br>
 Bu bölgeler, Braille yazı sisteminde de olduğu gibi, sol üstten sol alta 1, 2, 3 ve sağ üstten sağ alta 4, 5, 6 numaraları ile temsil edilir.<br>
 Yazılmak istenilen karakterin Braille kodunu klavyeye belirtilmesi işlemine "betimleme" adı verilir.<br>
 Klavyede betimleme yapmak için, belirli bir süre içerisinde kullanılacak karakterin Braille kodunda bulunan kabartılmış noktalara denk gelecek şekilde ekrandaki bölgelere tek tek dokunulmalıdır.<br>

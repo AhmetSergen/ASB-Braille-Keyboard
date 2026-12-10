@@ -32,6 +32,7 @@ class SettingsRepository(context: Context) {
             preferences[TYPING_DELAY] = TypingDelay.clamp(updated.typingDelay)
             preferences[ERROR_TOLERANCE] = updated.errorTolerance
             preferences[MIC_BUTTON] = updated.micButton
+            preferences[FULL_SCREEN] = updated.fullScreen
         }
     }
 
@@ -43,6 +44,7 @@ class SettingsRepository(context: Context) {
             typingDelay = TypingDelay.clamp(this[TYPING_DELAY] ?: defaults.typingDelay),
             errorTolerance = this[ERROR_TOLERANCE] ?: defaults.errorTolerance,
             micButton = this[MIC_BUTTON] ?: defaults.micButton,
+            fullScreen = this[FULL_SCREEN] ?: defaults.fullScreen,
         )
     }
 
@@ -52,5 +54,6 @@ class SettingsRepository(context: Context) {
         val TYPING_DELAY = intPreferencesKey("typing_delay")
         val ERROR_TOLERANCE = booleanPreferencesKey("error_tolerance")
         val MIC_BUTTON = booleanPreferencesKey("mic_button")
+        val FULL_SCREEN = booleanPreferencesKey("full_screen")
     }
 }

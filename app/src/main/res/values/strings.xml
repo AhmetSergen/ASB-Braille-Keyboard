@@ -25,13 +25,15 @@
     <string name="settings_tolerance">Error tolerance</string>
     <string name="settings_tolerance_summary">A touch near a border also counts for the neighbouring dot when that dot was probably meant.</string>
     <string name="settings_mic">Microphone button</string>
+    <string name="settings_full_screen">Full screen keyboard</string>
+    <string name="settings_full_screen_summary">The dots use the whole screen. Turn it off to use only the bottom quarter, so the app you type in stays visible above the keyboard.</string>
     <string name="settings_mic_summary">A button in the bottom right corner starts voice typing. Turn it off if it gets in the way of dot 6.</string>
     <string name="settings_delay">Typing delay</string>
     <string name="settings_delay_summary">How long to wait after the last touch before the character is typed.</string>
     <string name="settings_delay_value">%1$.1f s</string>
     <string name="settings_reset">Reset to defaults</string>
     <string name="settings_reset_question">Reset all settings?</string>
-    <string name="settings_reset_message">Speech, vibration, error tolerance and the microphone button turn on, and the typing delay goes back to %1$.1f s.</string>
+    <string name="settings_reset_message">Speech, vibration, error tolerance, the microphone button and the full screen keyboard turn on, and the typing delay goes back to %1$.1f s.</string>
     <string name="settings_reset_confirm">Reset</string>
     <string name="settings_reset_cancel">Cancel</string>
     <string name="settings_try">Try it</string>

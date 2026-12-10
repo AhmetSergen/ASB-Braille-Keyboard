@@ -12,8 +12,17 @@ data class KeyboardSettings(
     val errorTolerance: Boolean = true,
     /** Show the voice typing button in the bottom right corner (never in password fields). */
     val micButton: Boolean = true,
+    /** The keyboard covers the whole screen. Off, it takes the bottom quarter, and the app stays in view. */
+    val fullScreen: Boolean = true,
 ) {
     val typingDelayMillis: Long get() = typingDelay * 100L
+
+    /** The part of the screen's height the keyboard takes. */
+    val heightFraction: Float get() = if (fullScreen) 1f else QUARTER_SCREEN
+
+    private companion object {
+        const val QUARTER_SCREEN = 0.25f
+    }
 }
 
 /** The typing delay's range, in tenths of a second: 0.1 s to 1.5 s. */
