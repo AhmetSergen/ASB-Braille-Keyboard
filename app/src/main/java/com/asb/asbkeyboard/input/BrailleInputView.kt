@@ -148,6 +148,10 @@ class BrailleInputView(context: Context) : View(context) {
         strokeWidth = dp(2f)
     }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = textColor }
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = dp(4f)
+    }
     private val micPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.DEFAULT_BOLD
@@ -385,6 +389,7 @@ class BrailleInputView(context: Context) : View(context) {
         if (grid.isEmpty) return
         val columnWidth = grid.width() / 2
         val rowHeight = grid.height() / 3
+        val dotRadius = min(columnWidth, rowHeight) * 0.38f
         labelPaint.textSize = min(sp(100f), rowHeight * 0.5f)
         val labelOffset = (labelPaint.descent() + labelPaint.ascent()) / 2
 
@@ -412,7 +417,11 @@ class BrailleInputView(context: Context) : View(context) {
                 val isRaised = dot in raisedDots
                 if (isPressed) canvas.drawRect(zone, pressedPaint)
                 if (isRaised) {
-                    canvas.drawCircle(zone.centerX(), zone.centerY(), min(columnWidth, rowHeight) * 0.38f, dotPaint)
+                    canvas.drawCircle(zone.centerX(), zone.centerY(), dotRadius, dotPaint)
+                } else {
+                    // An empty ring round the number; black on a pressed zone, where yellow would not show.
+                    ringPaint.color = if (isPressed) backgroundColor else textColor
+                    canvas.drawCircle(zone.centerX(), zone.centerY(), dotRadius - ringPaint.strokeWidth / 2, ringPaint)
                 }
                 labelPaint.color = if (isPressed || isRaised) backgroundColor else textColor
                 canvas.drawText(dot.toString(), zone.centerX(), zone.centerY() - labelOffset, labelPaint)
