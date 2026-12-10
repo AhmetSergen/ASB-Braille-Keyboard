@@ -39,7 +39,7 @@
     <string name="settings_try">Try it</string>
     <string name="settings_try_hint">Type here</string>
     <string name="settings_help_title">How to type</string>
-    <string name="settings_help">Touch the dots of a braille character, in any order: 1, 2, 3 down the left side and 4, 5, 6 down the right. When you stop touching, the character is typed. You can touch several dots at once.\n\nOr trace it: rest your finger on one dot for a moment, then slide it through the other dots and lift. A quick slide without the rest is a command instead.\n\nSwipe right for space, left to delete, up for Enter, down to close the keyboard. The microphone button in the bottom right corner starts voice typing; when you stop speaking, the braille keyboard comes back.\n\nCapital: dot 6 (twice for a whole word). Numbers: dots 3456. Back to letters: dots 56.\n\nOptions: all six dots. Then dot 4 turns speech on or off, dot 1 turns vibration on or off, and 5 or 2 types slower or faster. All six dots again to close. If all six dots are hard to touch, hold one finger still for 6 seconds instead: that opens or closes the menu too.\n\nThe keyboard has English and Turkish braille. Switch between them with the system\'s keyboard switcher.</string>
+    <string name="settings_help">Touch the dots of a braille character, in any order: 1, 2, 3 down the left side and 4, 5, 6 down the right. When you stop touching, the character is typed. You can touch several dots at once.\n\nOr trace it: rest your finger on one dot for a moment, then slide it through the other dots and lift. A quick slide without the rest is a command instead.\n\nSwipe right for space, left to delete, up for Enter, down to close the keyboard. Swipe left with two fingers to delete a whole word. The microphone button in the bottom right corner starts voice typing; when you stop speaking, the braille keyboard comes back.\n\nCapital: dot 6 (twice for a whole word). Numbers: dots 3456. Back to letters: dots 56.\n\nOptions: all six dots. Then dot 4 turns speech on or off, dot 1 turns vibration on or off, and 5 or 2 types slower or faster. All six dots again to close. If all six dots are hard to touch, hold one finger still for 6 seconds instead: that opens or closes the menu too.\n\nThe keyboard has English and Turkish braille. Switch between them with the system\'s keyboard switcher.</string>
 
     <!-- Braille characters screen -->
     <string name="learn_open">Learn braille characters</string>
@@ -115,6 +115,8 @@
     <string name="speak_enter">Enter</string>
     <string name="speak_delete">Delete</string>
     <string name="speak_deleted">Deleted ^1</string>
+    <!-- Said after the two-finger swipe deletes a whole word. The word itself is not read out. -->
+    <string name="speak_word_deleted">Deleted</string>
     <string name="speak_capital">Capital ^1</string>
 
     <string name="symbol_comma">Comma</string>

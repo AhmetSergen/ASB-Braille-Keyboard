@@ -33,7 +33,7 @@
     <string name="settings_try">Deneyin</string>
     <string name="settings_try_hint">Buraya yazın</string>
     <string name="settings_help_title">Nasıl yazılır</string>
-    <string name="settings_help">Bir Braille karakterinin noktalarına istediğiniz sırayla dokunun: sol tarafta yukarıdan aşağıya 1, 2, 3; sağ tarafta 4, 5, 6. Dokunmayı bıraktığınızda karakter yazılır. Birden fazla noktaya aynı anda dokunabilirsiniz.\n\nYa da kaydırarak yazın: parmağınızı bir noktada bir an bekletin, sonra diğer noktaların üzerinden kaydırıp kaldırın. Beklemeden yapılan hızlı bir kaydırma ise komuttur.\n\nBoşluk için sağa, silmek için sola, giriş için yukarı, klavyeyi kapatmak için aşağı kaydırın. Sağ alt köşedeki mikrofon düğmesi sesle yazmayı başlatır; konuşmayı bitirdiğinizde Braille klavyesi geri gelir.\n\nBüyük harf: 6 numaralı nokta (tüm kelime için iki kez). Rakamlar: 3456. Tekrar harflere dönmek için: 56.\n\nAyarlar: altı noktanın tümü. Ardından 4 seslendirmeyi, 1 titreşimi açar veya kapatır; 5 veya 2 daha yavaş veya daha hızlı yazdırır. Kapatmak için yine altı noktanın tümü. Altı noktaya dokunmak zorsa, bunun yerine bir parmağınızı 6 saniye kıpırdatmadan tutun: menüyü bu da açar veya kapatır.\n\nKlavyede İngilizce ve Türkçe Braille vardır. Aralarında sistemin klavye değiştirme düğmesiyle geçiş yapın.</string>
+    <string name="settings_help">Bir Braille karakterinin noktalarına istediğiniz sırayla dokunun: sol tarafta yukarıdan aşağıya 1, 2, 3; sağ tarafta 4, 5, 6. Dokunmayı bıraktığınızda karakter yazılır. Birden fazla noktaya aynı anda dokunabilirsiniz.\n\nYa da kaydırarak yazın: parmağınızı bir noktada bir an bekletin, sonra diğer noktaların üzerinden kaydırıp kaldırın. Beklemeden yapılan hızlı bir kaydırma ise komuttur.\n\nBoşluk için sağa, silmek için sola, giriş için yukarı, klavyeyi kapatmak için aşağı kaydırın. Bütün bir kelimeyi silmek için iki parmakla sola kaydırın. Sağ alt köşedeki mikrofon düğmesi sesle yazmayı başlatır; konuşmayı bitirdiğinizde Braille klavyesi geri gelir.\n\nBüyük harf: 6 numaralı nokta (tüm kelime için iki kez). Rakamlar: 3456. Tekrar harflere dönmek için: 56.\n\nAyarlar: altı noktanın tümü. Ardından 4 seslendirmeyi, 1 titreşimi açar veya kapatır; 5 veya 2 daha yavaş veya daha hızlı yazdırır. Kapatmak için yine altı noktanın tümü. Altı noktaya dokunmak zorsa, bunun yerine bir parmağınızı 6 saniye kıpırdatmadan tutun: menüyü bu da açar veya kapatır.\n\nKlavyede İngilizce ve Türkçe Braille vardır. Aralarında sistemin klavye değiştirme düğmesiyle geçiş yapın.</string>
 
     <!-- Braille karakterleri ekranı -->
     <string name="learn_open">Braille karakterlerini öğren</string>
@@ -109,6 +109,8 @@
     <string name="speak_enter">Giriş</string>
     <string name="speak_delete">Silindi</string>
     <string name="speak_deleted">^1 silindi</string>
+    <!-- İki parmakla kaydırma bütün bir kelimeyi sildiğinde söylenir. Kelimenin kendisi okunmaz. -->
+    <string name="speak_word_deleted">Silindi</string>
     <string name="speak_capital">Büyük ^1</string>
 
     <string name="symbol_comma">Virgül</string>

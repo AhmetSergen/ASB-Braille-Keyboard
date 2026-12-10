@@ -47,6 +47,7 @@ While the keyboard is open on the screen, different commands can be given by swi
 Swipe up for Enter. In fields with their own action (search, send, done...), that action is performed. The next letter after Enter is a capital.<br>
 Swipe right for space.<br>
 Swipe left to delete. If a character is still being portrayed, it is cancelled instead. The deleted character is spoken.<br>
+Swipe left with two fingers together to delete the whole word before the cursor, with any spaces after it. A line break right before the cursor is deleted on its own. The keyboard says "Deleted" and gives one long vibration.<br>
 Swipe down to close (hide) the keyboard.<br>
 Any character still being portrayed is typed before the space, Enter or close command.<br>
 Keyboard gives feedback with voice and vibration with each command.<br>
@@ -516,6 +517,7 @@ Klavye ekranda açık iken, 4 farklı yöne kaydırma işlemi yapılarak farklı
 Yukarı kaydırarak giriş (enter) işlemi yapılır. Arama, gönder gibi kendi eylemi olan alanlarda o eylem yapılır. Girişten sonraki ilk harf büyük yazılır.<br>
 Sağa kaydırarak boşluk bırakılır.<br>
 Sola kaydırarak silme işlemi yapılır. Henüz betimlenmekte olan bir karakter varsa, silmek yerine o karakter iptal edilir. Silinen karakter seslendirilir.<br>
+İki parmakla birlikte sola kaydırarak imleçten önceki kelimenin tamamı, arkasındaki boşluklarla birlikte silinir. İmleçten hemen önce bir satır sonu varsa yalnızca o silinir. Klavye "Silindi" der ve tek bir uzun titreşim verir.<br>
 Aşağı kaydırarak klavye kapatılır (gizlenir).<br>
 Betimlenmekte olan bir karakter varsa boşluk, giriş veya kapatma komutundan önce yazılır.<br>
 Her bir komut ile klavye ses ve titreşim ile geri bildirim verir.<br>

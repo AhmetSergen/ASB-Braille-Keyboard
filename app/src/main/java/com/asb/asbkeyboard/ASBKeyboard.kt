@@ -241,27 +241,40 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         updateStatus()
     }
 
+    override fun onTwoFingerSwipe(direction: Swipe) {
+        // Only the two-finger swipe left has a job: it deletes a whole word.
+        if (direction != Swipe.LEFT) return
+        speaker.newAction()
+        deleteWord()
+        updateStatus()
+    }
+
     /** Uses the field's own action (Search, Send, Done...) when it has one, otherwise a new line. */
     private fun enter() {
         if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
     }
 
-    private fun delete() {
-        // A character still being typed is cancelled instead of deleting text.
+    /**
+     * A character still being typed, or the first cell of a two-cell symbol, is cancelled instead
+     * of deleting text. Returns whether there was one.
+     */
+    private fun cancelTyping(): Boolean {
         if (!recognizer.isEmpty) {
             discardCell()
             speaker.echo(R.string.speak_cancelled)
             haptics.play(Haptics.Kind.COMMIT)
-            return
+            return true
         }
-        val ic = currentInputConnection
-        interpreter.cancelPrefix()?.let { outputs ->
-            outputs.filterIsInstance<Output.Compose>().forEach { ic?.setComposingText(it.text, 1) }
-            speaker.echo(R.string.speak_cancelled)
-            haptics.play(Haptics.Kind.COMMIT)
-            return
-        }
-        ic ?: return
+        val outputs = interpreter.cancelPrefix() ?: return false
+        outputs.filterIsInstance<Output.Compose>().forEach { currentInputConnection?.setComposingText(it.text, 1) }
+        speaker.echo(R.string.speak_cancelled)
+        haptics.play(Haptics.Kind.COMMIT)
+        return true
+    }
+
+    private fun delete() {
+        if (cancelTyping()) return
+        val ic = currentInputConnection ?: return
         haptics.play(Haptics.Kind.COMMIT)
 
         if (!ic.getSelectedText(0).isNullOrEmpty()) {
@@ -284,6 +297,30 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         } else {
             speaker.echoTemplate(R.string.speak_deleted, speaker.describe(deleted))
         }
+    }
+
+    /**
+     * Deletes the word before the cursor and the spaces after it (see [WordDeletion]), or the
+     * selection. It only says "Deleted", not the word, and has its own long vibration.
+     */
+    private fun deleteWord() {
+        if (cancelTyping()) return
+        val ic = currentInputConnection ?: return
+        haptics.play(Haptics.Kind.WORD_DELETED)
+        speaker.echo(R.string.speak_word_deleted)
+
+        if (!ic.getSelectedText(0).isNullOrEmpty()) {
+            ic.commitText("", 1)
+            return
+        }
+        val before = ic.getTextBeforeCursor(WordDeletion.LOOK_BACK, 0)?.toString().orEmpty()
+        val length = WordDeletion.length(before)
+        if (length == 0) {
+            // Nothing we can see before the cursor: let the app handle a Delete key.
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            return
+        }
+        ic.deleteSurroundingText(length, 0)
     }
 
     // endregion

@@ -36,6 +36,8 @@ import kotlin.math.roundToInt
  * - Every finger is tracked on its own, so several dots can be touched at once.
  * - A finger counts when it lifts. If it moved less than a swipe, it is a dot touch at the point
  *   where it went down; a single finger that moved far enough in one direction is a swipe.
+ * - Exactly two fingers that both swipe the same way are one two-finger swipe, reported when the
+ *   second lifts. Any other finger that slides during a several-finger touch counts for nothing.
  * - A finger that rests for the touch-and-hold time traces instead: its zone counts at once, and
  *   so does every zone it slides into afterwards, each once. A quick slide stays a swipe command.
  * - A finger that rests without moving for [LONG_HOLD_MILLIS] is the options shortcut instead.
@@ -57,6 +59,9 @@ class BrailleInputView(context: Context) : View(context) {
         fun onAllFingersUp()
 
         fun onSwipe(direction: Swipe)
+
+        /** Two fingers swiped together in [direction]. */
+        fun onTwoFingerSwipe(direction: Swipe)
 
         /** A finger rested without moving for [LONG_HOLD_MILLIS]: the options menu shortcut. */
         fun onLongHold()
@@ -137,6 +142,10 @@ class BrailleInputView(context: Context) : View(context) {
     /** The fingers currently on the screen, by pointer id. */
     private val fingers = SparseArray<Finger>()
     private var multiFingerGesture = false
+
+    /** Fingers that went down since the screen was last free, and the swipes of those that slid. */
+    private var gestureFingers = 0
+    private val gestureSwipes = mutableListOf<Swipe?>()
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     /** The system's touch-and-hold delay, which people can lengthen in the accessibility settings. */
@@ -276,6 +285,11 @@ class BrailleInputView(context: Context) : View(context) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 multiFingerGesture = event.actionMasked == MotionEvent.ACTION_POINTER_DOWN || fingers.isNotEmpty()
+                if (!multiFingerGesture) {
+                    gestureFingers = 0
+                    gestureSwipes.clear()
+                }
+                gestureFingers++
                 val index = event.actionIndex
                 val id = event.getPointerId(index)
                 fingers.get(id)?.let(::cancelTimers)
@@ -322,7 +336,10 @@ class BrailleInputView(context: Context) : View(context) {
                     finger.position.set(event.getX(index), event.getY(index))
                     if (!finger.spent) release(finger)
                 }
-                if (fingers.isEmpty()) listener?.onAllFingersUp()
+                if (fingers.isEmpty()) {
+                    twoFingerSwipe()?.let { listener?.onTwoFingerSwipe(it) }
+                    listener?.onAllFingersUp()
+                }
                 invalidate()
             }
 
@@ -342,17 +359,35 @@ class BrailleInputView(context: Context) : View(context) {
         }
         val dx = finger.position.x - finger.down.x
         val dy = finger.position.y - finger.down.y
-        when {
-            hypot(dx, dy) < swipeDistance() -> when {
+        if (hypot(dx, dy) < swipeDistance()) {
+            when {
                 !finger.onMic -> listener?.onDotTouched(touchAt(finger.down))
                 // The button only works on its own, not as part of a several-finger touch.
                 !multiFingerGesture -> listener?.onMicTapped()
             }
-            // A finger that slides during a multi-finger touch is neither a dot nor a command.
-            multiFingerGesture -> Unit
-            abs(dx) > abs(dy) * DOMINANT_AXIS -> listener?.onSwipe(if (dx > 0) Swipe.RIGHT else Swipe.LEFT)
-            abs(dy) > abs(dx) * DOMINANT_AXIS -> listener?.onSwipe(if (dy > 0) Swipe.DOWN else Swipe.UP)
+            return
         }
+        val direction = when {
+            abs(dx) > abs(dy) * DOMINANT_AXIS -> if (dx > 0) Swipe.RIGHT else Swipe.LEFT
+            abs(dy) > abs(dx) * DOMINANT_AXIS -> if (dy > 0) Swipe.DOWN else Swipe.UP
+            else -> null
+        }
+        when {
+            // A finger that slides during a several-finger touch is not a command on its own:
+            // the fingers together may be a two-finger swipe, known when the last one lifts.
+            multiFingerGesture -> gestureSwipes += direction
+            direction != null -> listener?.onSwipe(direction)
+        }
+    }
+
+    /**
+     * The direction of the touch that just ended, if it was exactly two fingers that both swiped
+     * that way. A finger that touched a dot, traced or was used by the long hold rules it out.
+     */
+    private fun twoFingerSwipe(): Swipe? {
+        if (gestureFingers != 2 || gestureSwipes.size != 2) return null
+        val (first, second) = gestureSwipes
+        return first.takeIf { it == second }
     }
 
     /** The finger rested for the hold time: its zone counts now, and it traces from here. */
@@ -401,6 +436,8 @@ class BrailleInputView(context: Context) : View(context) {
     private fun clearFingers() {
         fingers.forEach { _, finger -> cancelTimers(finger) }
         fingers.clear()
+        gestureFingers = 0
+        gestureSwipes.clear()
     }
 
     override fun onDetachedFromWindow() {
