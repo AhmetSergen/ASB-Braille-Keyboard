@@ -8,7 +8,6 @@ import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -50,6 +48,7 @@ import com.asb.asbkeyboard.BuildConfig
 import com.asb.asbkeyboard.R
 import com.asb.asbkeyboard.learn.LearnActivity
 import com.asb.asbkeyboard.learn.PracticeActivity
+import com.asb.asbkeyboard.ui.AsbOutlinedButton
 import com.asb.asbkeyboard.ui.AsbTheme
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -145,12 +144,10 @@ private fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            // Yellow, like the rest of the app, so the buttons stand out on black.
-            val yellowBorder = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-            OutlinedButton(onClick = onOpenLearn, modifier = Modifier.fillMaxWidth(), border = yellowBorder) {
+            AsbOutlinedButton(onClick = onOpenLearn, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.learn_open))
             }
-            OutlinedButton(onClick = onOpenPractice, modifier = Modifier.fillMaxWidth(), border = yellowBorder) {
+            AsbOutlinedButton(onClick = onOpenPractice, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.practice_open))
             }
 
@@ -277,7 +274,7 @@ private fun SwitchRow(title: String, summary: String?, checked: Boolean, onCheck
 @Composable
 private fun ResetButton(onReset: () -> Unit) {
     var asking by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(onClick = { asking = true }, modifier = Modifier.fillMaxWidth()) {
+    AsbOutlinedButton(onClick = { asking = true }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.settings_reset))
     }
     if (asking) {
