@@ -57,17 +57,17 @@
     <string name="learn_then">%1$s, ardından %2$s</string>
 
     <!-- Alıştırma oyunu ekranı -->
-    <string name="practice_open">Braille alıştırma oyunu</string>
+    <string name="practice_open">Braille alıştırma oyunu (görsel)</string>
     <string name="practice_title">Braille alıştırması</string>
     <string name="practice_mode_letter">Harfi bul</string>
     <string name="practice_mode_braille">Braille\'i bul</string>
     <string name="practice_turkish">Türkçe harfleri ekle</string>
     <string name="practice_turkish_summary">ç, ğ, ı, ö, ş ve ü</string>
-    <string name="practice_letter_intro">Bu %1$d hücrenin karakterlerini sırayla yazın, sonra Kontrol et\'e basın. Bazıları noktalama işaretidir.</string>
+    <string name="practice_letter_intro">Bu %1$d braille kelimesini okuyun ve aralarında boşluk bırakarak sırayla yazın, sonra Kontrol et\'e basın. Büyük harflere, rakamlara ve noktalama işaretlerine dikkat edin.</string>
     <string name="practice_answer_hint">Cevabınız</string>
     <string name="practice_check">Kontrol et</string>
     <string name="practice_new_series">Yeni seri</string>
-    <string name="practice_series_score">%2$d karakterden %1$d doğru</string>
+    <string name="practice_series_score">%2$d kelimeden %1$d doğru</string>
     <string name="practice_braille_intro">Bu karakterin noktalarına dokunun, sonra Gönder\'e basın.</string>
     <string name="practice_round">Soru %1$d / %2$d</string>
     <string name="practice_score">Puan %1$d</string>
@@ -79,8 +79,8 @@
     <string name="practice_correct_answer">Doğru cevap: %1$s</string>
     <string name="practice_final">%2$d sorudan %1$d doğru.</string>
     <string name="practice_play_again">Tekrar oyna</string>
-    <!-- TalkBack serideki her hücre için okur, örneğin "Hücre 3, nokta 1 2 5, k yazdınız, Yanlış, doğrusu l". -->
-    <string name="practice_cell">Hücre %1$d</string>
+    <!-- TalkBack serideki her kelime için okur, örneğin "Kelime 3, nokta 6, nokta 1 2 5, h yazdınız, Yanlış, doğrusu H". -->
+    <string name="practice_word">Kelime %1$d</string>
     <string name="practice_typed">%1$s yazdınız</string>
     <string name="practice_not_typed">bir şey yazılmadı</string>
     <string name="practice_it_is">doğrusu %1$s</string>

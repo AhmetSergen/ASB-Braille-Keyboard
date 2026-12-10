@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +55,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -85,7 +90,7 @@ import com.asb.asbkeyboard.ui.TitleBar
 
 /**
  * A small game for practising braille, opened from the setup screen. It has two modes:
- * read 10 cells and type their characters, or see a character and fill in its dots.
+ * read 10 short braille words and type them, or see a character and fill in its dots.
  * The characters and the rules come from [Practice].
  */
 class PracticeActivity : ComponentActivity() {
@@ -140,7 +145,7 @@ private fun PracticeScreen(onBack: () -> Unit) {
                 // Another mode or alphabet starts a new game.
                 key(mode, includeTurkish) {
                     when (mode) {
-                        Mode.LETTER -> LetterGame(table, pool)
+                        Mode.LETTER -> LetterGame(table)
                         Mode.BRAILLE -> BrailleGame(pool)
                     }
                 }
@@ -201,23 +206,47 @@ private fun TurkishSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
+/**
+ * A thin bar beside a scrolling area while not all of it fits, so it is clear there is more to
+ * scroll to. It is drawn in the screen margin to the right of the area, clear of its content.
+ */
+@Composable
+private fun Modifier.scrollBar(state: ScrollState): Modifier {
+    val color = MaterialTheme.colorScheme.primary
+    return drawWithContent {
+        drawContent()
+        if (state.maxValue == 0 || state.maxValue == Int.MAX_VALUE) return@drawWithContent
+        val width = 4.dp.toPx()
+        val length = size.height * size.height / (size.height + state.maxValue)
+        val top = (size.height - length) * state.value / state.maxValue
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(size.width + 8.dp.toPx(), top),
+            size = Size(width, length),
+            cornerRadius = CornerRadius(width / 2),
+        )
+    }
+}
+
 /** Whether the system keyboard is on screen. */
 @Composable
 private fun keyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
 private fun newQuestions(pool: Map<Char, Cell>): String = Practice.questions(pool).joinToString("")
 
-/** Guess the letter: a series of cells, typed as characters in one field. */
+private fun newSeries(table: BrailleTable): String = Practice.encode(Practice.series(table))
+
+/** Guess the letter: a series of braille words, typed in one field. */
 @Composable
-private fun ColumnScope.LetterGame(table: BrailleTable, pool: Map<Char, Cell>) {
+private fun ColumnScope.LetterGame(table: BrailleTable) {
     val keyboard = LocalSoftwareKeyboardController.current
-    // Kept as text so it survives rotation; every character of the pool has one cell.
-    var questions by rememberSaveable { mutableStateOf(newQuestions(pool)) }
+    // Kept as text so it survives rotation.
+    var series by rememberSaveable { mutableStateOf(newSeries(table)) }
     var typed by rememberSaveable { mutableStateOf("") }
     var checked by rememberSaveable { mutableStateOf(false) }
-    val expected = questions.toList()
-    val answer = Practice.normalize(typed, table.locale)
-    val results = Practice.checkTyped(expected, typed, table.locale)
+    val words = remember(series) { Practice.decode(table, series) }
+    val answers = Practice.typedWords(words, typed)
+    val results = Practice.checkTyped(words, typed)
 
     fun check() {
         if (typed.isBlank()) return
@@ -225,33 +254,36 @@ private fun ColumnScope.LetterGame(table: BrailleTable, pool: Map<Char, Cell>) {
         keyboard?.hide()
     }
 
-    if (!keyboardOpen()) {
+    // Once checked, the results under the words take the room of the instructions.
+    if (!keyboardOpen() && !checked) {
         Text(
             stringResource(R.string.practice_letter_intro, Practice.LENGTH),
             style = MaterialTheme.typography.bodyLarge,
         )
     }
-    // The cells take the room that is left. It is enough on a phone; only while the system
-    // keyboard is open on a small screen can they need to scroll inside their own area.
+    // The words take the room that is left. When they do not all fit, as with the results under
+    // them or while the system keyboard is open, they scroll inside their own area.
+    val scroll = rememberScrollState()
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .weight(1f)
-            .verticalScroll(rememberScrollState()),
+            .scrollBar(scroll)
+            .verticalScroll(scroll),
     ) {
         // Braille is written left to right in every language, so the series is never mirrored.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            // Words stand well apart, so the space between them is clear.
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                expected.forEachIndexed { index, char ->
-                    SeriesCell(
+                words.forEachIndexed { index, word ->
+                    SeriesWord(
                         number = index + 1,
-                        cell = pool.getValue(char),
-                        char = char,
-                        typed = answer.getOrNull(index),
+                        word = word,
+                        typed = answers[index],
                         checked = checked,
                     )
                 }
@@ -284,7 +316,7 @@ private fun ColumnScope.LetterGame(table: BrailleTable, pool: Map<Char, Cell>) {
     } else {
         Button(
             onClick = {
-                questions = newQuestions(pool)
+                series = newSeries(table)
                 typed = ""
                 checked = false
             },
@@ -295,22 +327,24 @@ private fun ColumnScope.LetterGame(table: BrailleTable, pool: Map<Char, Cell>) {
     }
 }
 
-/** One cell of the series; once checked, what was typed for it, and the right character if that was wrong. */
+/** One word of the series; once checked, what was typed for it, and the right text if that was wrong. */
 @Composable
-private fun SeriesCell(number: Int, cell: Cell, char: Char, typed: Char?, checked: Boolean) {
+private fun SeriesWord(number: Int, word: Practice.Word, typed: String, checked: Boolean) {
     val resources = LocalResources.current
     val colors = MaterialTheme.colorScheme
-    val correct = typed == char
+    val correct = typed == word.text
     val description = buildAnnotatedString {
-        append(resources.getString(R.string.practice_cell, number))
-        append(", ")
-        append(resources.dots(cell))
+        append(resources.getString(R.string.practice_word, number))
+        word.cells.forEach { cell ->
+            append(", ")
+            append(resources.dots(cell))
+        }
         if (checked) {
             append(", ")
-            if (typed == null) {
+            if (typed.isEmpty()) {
                 append(resources.getString(R.string.practice_not_typed))
             } else {
-                append(resources.withCharacter(R.string.practice_typed, typed))
+                append(resources.withText(R.string.practice_typed, typed))
             }
             append(", ")
             if (correct) {
@@ -318,7 +352,7 @@ private fun SeriesCell(number: Int, cell: Cell, char: Char, typed: Char?, checke
             } else {
                 append(resources.getString(R.string.practice_wrong))
                 append(", ")
-                append(resources.withCharacter(R.string.practice_it_is, char))
+                append(resources.withText(R.string.practice_it_is, word.text))
             }
         }
     }
@@ -327,17 +361,21 @@ private fun SeriesCell(number: Int, cell: Cell, char: Char, typed: Char?, checke
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        BrailleCell(cell)
+        // The cells of one word close together, as on paper. A little smaller than in the chart,
+        // so that a series of words, with their indicators, fits on a phone screen.
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            word.cells.forEach { BrailleCell(it, Modifier.size(width = 32.dp, height = 48.dp)) }
+        }
         if (checked) {
             Text(
-                text = if (correct) "$typed ✓" else listOfNotNull(typed, '✗').joinToString(" "),
+                text = if (correct) "$typed ✓" else listOf(typed, "✗").filter { it.isNotEmpty() }.joinToString(" "),
                 style = MaterialTheme.typography.titleMedium,
                 color = if (correct) colors.primary else colors.error,
             )
             if (!correct) {
-                // The right character, on yellow.
+                // The right text, on yellow.
                 Text(
-                    text = char.toString(),
+                    text = word.text,
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.onPrimary,
                     modifier = Modifier
@@ -408,7 +446,7 @@ private fun ColumnScope.BrailleGame(pool: Map<Char, Cell>) {
         buildAnnotatedString {
             append(shown)
             append(", ")
-            append(resources.withCharacter(R.string.practice_character_is, char, resources.dots(wrongAnswer)))
+            append(resources.withText(R.string.practice_character_is, char.toString(), resources.dots(wrongAnswer)))
         }
     } else {
         AnnotatedString(shown)
@@ -474,7 +512,7 @@ private fun TargetCharacter(char: Char, modifier: Modifier = Modifier) {
     val name = SymbolNames.of(char.toString())
     Column(
         modifier = modifier.clearAndSetSemantics {
-            text = spoken(resources, char)
+            text = spoken(resources, char.toString())
             liveRegion = LiveRegionMode.Polite
         },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -566,28 +604,31 @@ private fun Announcement(spoken: AnnotatedString, modifier: Modifier = Modifier,
 
 private fun Resources.dots(cell: Cell): String = getString(R.string.learn_dots, cell.dots.joinToString(" "))
 
-/** [char] as TalkBack should read it: punctuation by name, letters spelled, so "a" is not read as a word. */
-private fun spoken(resources: Resources, char: Char): AnnotatedString = buildAnnotatedString {
-    val name = SymbolNames.of(char.toString())
+/**
+ * [text] as TalkBack should read it: a punctuation mark by name, anything else spelled out,
+ * so "a" is not read as a word and "ABC" is read letter by letter.
+ */
+private fun spoken(resources: Resources, text: String): AnnotatedString = buildAnnotatedString {
+    val name = SymbolNames.of(text)
     if (name != null) {
         append(resources.getString(name))
     } else {
-        pushTtsAnnotation(VerbatimTtsAnnotation(char.toString()))
-        append(char)
+        pushTtsAnnotation(VerbatimTtsAnnotation(text))
+        append(text)
         pop()
     }
 }
 
-/** The string [id], with [char] as its first argument read as by [spoken], and [args] after it. */
-private fun Resources.withCharacter(@StringRes id: Int, char: Char, vararg args: Any): AnnotatedString {
-    val text = getString(id, CHARACTER_MARK, *args)
-    val at = text.indexOf(CHARACTER_MARK)
+/** The string [id], with [text] as its first argument read as by [spoken], and [args] after it. */
+private fun Resources.withText(@StringRes id: Int, text: String, vararg args: Any): AnnotatedString {
+    val formatted = getString(id, CHARACTER_MARK, *args)
+    val at = formatted.indexOf(CHARACTER_MARK)
     return buildAnnotatedString {
-        append(text.substring(0, at))
-        append(spoken(this@withCharacter, char))
-        append(text.substring(at + CHARACTER_MARK.length))
+        append(formatted.substring(0, at))
+        append(spoken(this@withText, text))
+        append(formatted.substring(at + CHARACTER_MARK.length))
     }
 }
 
-/** Stands in for the character while a string is formatted; it never appears in the strings themselves. */
+/** Stands in for the text while a string is formatted; it never appears in the strings themselves. */
 private const val CHARACTER_MARK = "￼"

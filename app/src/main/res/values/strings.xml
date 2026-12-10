@@ -63,17 +63,17 @@
     <string name="learn_then">%1$s, then %2$s</string>
 
     <!-- Practice game screen -->
-    <string name="practice_open">Braille practice game</string>
+    <string name="practice_open">Braille practice game (visual)</string>
     <string name="practice_title">Braille practice</string>
     <string name="practice_mode_letter">Guess the letter</string>
     <string name="practice_mode_braille">Guess the braille</string>
     <string name="practice_turkish">Include Turkish letters</string>
     <string name="practice_turkish_summary">ç, ğ, ı, ö, ş and ü</string>
-    <string name="practice_letter_intro">Type the characters of these %1$d cells in order, then press Check. Some are punctuation.</string>
+    <string name="practice_letter_intro">Read these %1$d braille words and type them in order, with a space between words, then press Check. Look out for capitals, numbers and punctuation.</string>
     <string name="practice_answer_hint">Your answer</string>
     <string name="practice_check">Check</string>
     <string name="practice_new_series">New series</string>
-    <string name="practice_series_score">%1$d of %2$d correct</string>
+    <string name="practice_series_score">%1$d of %2$d words correct</string>
     <string name="practice_braille_intro">Touch the dots of this character, then press Send.</string>
     <string name="practice_round">Question %1$d of %2$d</string>
     <string name="practice_score">Score %1$d</string>
@@ -85,8 +85,8 @@
     <string name="practice_correct_answer">Correct answer: %1$s</string>
     <string name="practice_final">You got %1$d of %2$d right.</string>
     <string name="practice_play_again">Play again</string>
-    <!-- Read by TalkBack for each cell of a series, for example "Cell 3, dots 1 2 5, you typed k, Wrong, it is l". -->
-    <string name="practice_cell">Cell %1$d</string>
+    <!-- Read by TalkBack for each word of a series, for example "Word 3, dots 6, dots 1 2 5, you typed h, Wrong, it is H". -->
+    <string name="practice_word">Word %1$d</string>
     <string name="practice_typed">you typed %1$s</string>
     <string name="practice_not_typed">nothing typed</string>
     <string name="practice_it_is">it is %1$s</string>

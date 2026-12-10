@@ -8,6 +8,7 @@ import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -144,10 +145,12 @@ private fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            OutlinedButton(onClick = onOpenLearn, modifier = Modifier.fillMaxWidth()) {
+            // Yellow, like the rest of the app, so the buttons stand out on black.
+            val yellowBorder = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+            OutlinedButton(onClick = onOpenLearn, modifier = Modifier.fillMaxWidth(), border = yellowBorder) {
                 Text(stringResource(R.string.learn_open))
             }
-            OutlinedButton(onClick = onOpenPractice, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onOpenPractice, modifier = Modifier.fillMaxWidth(), border = yellowBorder) {
                 Text(stringResource(R.string.practice_open))
             }
 
