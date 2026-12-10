@@ -9,3 +9,6 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Signed release outputs (APK/AAB, mapping.txt) are published via GitHub Releases, not committed
+/app/release
