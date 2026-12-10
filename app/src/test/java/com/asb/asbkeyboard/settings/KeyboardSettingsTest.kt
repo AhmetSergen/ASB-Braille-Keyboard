@@ -57,4 +57,14 @@ class KeyboardSettingsTest {
         assertEquals(100L, settings.typingDelayMillis)
         assertEquals(200L, settings.with(OptionAction.DELAY_UP).typingDelayMillis)
     }
+
+    @Test
+    fun speechRateIsKeptInItsRangeAndSteps() {
+        assertEquals(100, KeyboardSettings().speechRate)
+        assertEquals(1f, SpeechRate.factor(SpeechRate.DEFAULT))
+        assertEquals(50, SpeechRate.clamp(10))
+        assertEquals(300, SpeechRate.clamp(500))
+        assertEquals(125, SpeechRate.clamp(130))
+        assertEquals(1.5f, SpeechRate.factor(150))
+    }
 }

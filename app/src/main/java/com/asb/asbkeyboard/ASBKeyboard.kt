@@ -25,6 +25,7 @@ import com.asb.asbkeyboard.input.BrailleInputView
 import com.asb.asbkeyboard.input.BrailleInputView.Swipe
 import com.asb.asbkeyboard.settings.KeyboardSettings
 import com.asb.asbkeyboard.settings.SettingsRepository
+import com.asb.asbkeyboard.settings.SpeechRate
 import com.asb.asbkeyboard.settings.with
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -402,6 +403,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         settings = newSettings
         if (turkishChanged) updateTable()
         speaker.echoEnabled = newSettings.speech
+        speaker.speechRate = SpeechRate.factor(newSettings.speechRate)
         haptics.enabled = newSettings.vibration
         inputView?.errorTolerance = newSettings.errorTolerance
         inputView?.heightFraction = newSettings.heightFraction

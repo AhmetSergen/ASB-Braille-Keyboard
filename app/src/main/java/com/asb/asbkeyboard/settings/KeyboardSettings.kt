@@ -7,6 +7,8 @@ data class KeyboardSettings(
     /** Speak typed characters and commands. Mode and option announcements are always spoken. */
     val speech: Boolean = true,
     val vibration: Boolean = true,
+    /** How fast the keyboard and the listening game speak, in percent of the normal speed. */
+    val speechRate: Int = SpeechRate.DEFAULT,
     /** Idle time before the touched dots are committed as one character, in tenths of a second. */
     val typingDelay: Int = TypingDelay.DEFAULT,
     /** Treat touches near a zone border as uncertain (see DotGeometry). Off gives plain six zones. */
@@ -29,6 +31,19 @@ data class KeyboardSettings(
     private companion object {
         const val QUARTER_SCREEN = 0.25f
     }
+}
+
+/** The speech rate's range, in percent: half as fast to three times as fast, in steps of 25. */
+object SpeechRate {
+    const val MIN = 50
+    const val MAX = 300
+    const val STEP = 25
+    const val DEFAULT = 100
+
+    fun clamp(value: Int): Int = (value.coerceIn(MIN, MAX) / STEP) * STEP
+
+    /** The rate as [android.speech.tts.TextToSpeech.setSpeechRate] takes it: 1 is normal. */
+    fun factor(value: Int): Float = clamp(value) / 100f
 }
 
 /** The typing delay's range, in tenths of a second: 0.1 s to 1.5 s. */

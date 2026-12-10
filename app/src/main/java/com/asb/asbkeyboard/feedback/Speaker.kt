@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.media.AudioAttributes
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.text.SpannableString
 import android.text.Spanned
@@ -29,6 +30,19 @@ class Speaker(private val context: Context, private val onReady: () -> Unit = {}
 
     /** Speak typed characters and commands. Announcements (modes, options, errors) are always spoken. */
     var echoEnabled = true
+
+    /**
+     * How fast to speak, as a part of the phone's own voice speed (the one TalkBack speaks at):
+     * 1 is the same speed, 2 twice as fast.
+     */
+    var speechRate = 1f
+        set(value) {
+            field = value
+            appliedRate = null
+        }
+
+    /** The rate last given to the voice; null when it must be worked out again. */
+    private var appliedRate: Float? = null
 
     override fun onInit(status: Int) {
         if (status != TextToSpeech.SUCCESS) return
@@ -107,9 +121,23 @@ class Speaker(private val context: Context, private val onReady: () -> Unit = {}
 
     private fun speak(text: CharSequence) {
         if (!ready) return
+        applyRate()
         val mode = if (flushNext) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         flushNext = false
         tts.speak(text, mode, null, UTTERANCE_ID)
+    }
+
+    /**
+     * Setting a rate replaces the phone's own speed, so it is multiplied by it. Read before each
+     * phrase, so a change made in Android's settings is followed at once.
+     */
+    private fun applyRate() {
+        val phoneRate = Settings.Secure.getInt(context.contentResolver, Settings.Secure.TTS_DEFAULT_RATE, NORMAL_RATE) / NORMAL_RATE.toFloat()
+        val rate = speechRate * phoneRate
+        if (rate != appliedRate) {
+            tts.setSpeechRate(rate)
+            appliedRate = rate
+        }
     }
 
     fun shutdown() {
@@ -119,5 +147,8 @@ class Speaker(private val context: Context, private val onReady: () -> Unit = {}
 
     private companion object {
         const val UTTERANCE_ID = "asb"
+
+        /** [Settings.Secure.TTS_DEFAULT_RATE] for the normal speed. */
+        const val NORMAL_RATE = 100
     }
 }

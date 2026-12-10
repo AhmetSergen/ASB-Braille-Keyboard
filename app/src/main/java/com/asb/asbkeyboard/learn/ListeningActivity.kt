@@ -56,6 +56,7 @@ import com.asb.asbkeyboard.input.BrailleInputView.Swipe
 import com.asb.asbkeyboard.learn.ListeningGame.Step
 import com.asb.asbkeyboard.settings.KeyboardSettings
 import com.asb.asbkeyboard.settings.SettingsRepository
+import com.asb.asbkeyboard.settings.SpeechRate
 import com.asb.asbkeyboard.ui.AsbTheme
 import com.asb.asbkeyboard.ui.TitleBar
 import kotlinx.coroutines.CoroutineScope
@@ -177,6 +178,7 @@ private class ListeningSession(
             SettingsRepository(context).settings.collect {
                 settings = it
                 haptics.enabled = it.vibration
+                speaker.speechRate = SpeechRate.factor(it.speechRate)
                 view?.errorTolerance = it.errorTolerance
                 heightFraction = it.heightFraction
                 if (it.turkishLetters != includeTurkish) setTurkish(it.turkishLetters)

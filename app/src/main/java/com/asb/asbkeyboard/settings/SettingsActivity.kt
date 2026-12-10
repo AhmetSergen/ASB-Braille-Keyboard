@@ -1,5 +1,6 @@
 package com.asb.asbkeyboard.settings
 
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
@@ -46,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.asb.asbkeyboard.ASBKeyboard
 import com.asb.asbkeyboard.BuildConfig
 import com.asb.asbkeyboard.R
+import com.asb.asbkeyboard.feedback.Speaker
 import com.asb.asbkeyboard.learn.LearnActivity
 import com.asb.asbkeyboard.learn.ListeningActivity
 import com.asb.asbkeyboard.learn.PracticeActivity
@@ -66,10 +68,14 @@ class SettingsActivity : ComponentActivity() {
 
     private val status = mutableStateOf(KeyboardStatus(enabled = false, selected = false))
 
+    /** Says a sample sentence at a new voice speed, so it can be heard at once. */
+    private lateinit var speaker: Speaker
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val repository = SettingsRepository(this)
+        speaker = Speaker(this)
         setContent {
             AsbTheme {
                 val settings by repository.settings.collectAsStateWithLifecycle(initialValue = KeyboardSettings())
@@ -83,11 +89,41 @@ class SettingsActivity : ComponentActivity() {
                     onOpenPractice = { startActivity(Intent(this, PracticeActivity::class.java)) },
                     onOpenListening = { startActivity(Intent(this, ListeningActivity::class.java)) },
                     onOpenInputSettings = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
+                    onOpenSpeechSettings = ::openSpeechSettings,
+                    onSpeechRateChange = { rate ->
+                        scope.launch { repository.update { it.copy(speechRate = rate) } }
+                        speaker.speechRate = SpeechRate.factor(rate)
+                        speaker.newAction()
+                        speaker.say(getString(R.string.settings_speech_rate_sample))
+                    },
                     onChooseKeyboard = { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() },
                     onChange = { transform -> scope.launch { repository.update(transform) } },
                     onReset = { scope.launch { repository.update { KeyboardSettings() } } },
                 )
             }
+        }
+    }
+
+    override fun onStop() {
+        speaker.stop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        speaker.shutdown()
+        super.onDestroy()
+    }
+
+    /**
+     * TalkBack speaks with the phone's text-to-speech voice, whose speed only Android's own
+     * settings can change: no app may change it. Falls back to the accessibility settings.
+     */
+    private fun openSpeechSettings() {
+        val tts = Intent("com.android.settings.TTS_SETTINGS")
+        try {
+            startActivity(tts)
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
     }
 
@@ -122,6 +158,8 @@ private fun SettingsScreen(
     onOpenPractice: () -> Unit,
     onOpenListening: () -> Unit,
     onOpenInputSettings: () -> Unit,
+    onOpenSpeechSettings: () -> Unit,
+    onSpeechRateChange: (Int) -> Unit,
     onChooseKeyboard: () -> Unit,
     onChange: ((KeyboardSettings) -> KeyboardSettings) -> Unit,
     onReset: () -> Unit,
@@ -168,6 +206,18 @@ private fun SettingsScreen(
                 checked = settings.speech,
                 onCheckedChange = { on -> onChange { it.copy(speech = on) } },
             )
+            ValueSlider(
+                title = stringResource(R.string.settings_speech_rate),
+                summary = stringResource(R.string.settings_speech_rate_summary),
+                value = settings.speechRate,
+                range = SpeechRate.MIN..SpeechRate.MAX,
+                step = SpeechRate.STEP,
+                format = { stringResource(R.string.settings_speech_rate_value, it) },
+                onValueChange = onSpeechRateChange,
+            )
+            AsbOutlinedButton(onClick = onOpenSpeechSettings, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.settings_talkback_rate))
+            }
             SwitchRow(
                 title = stringResource(R.string.settings_vibration),
                 summary = null,
@@ -198,9 +248,14 @@ private fun SettingsScreen(
                 checked = settings.fullScreen,
                 onCheckedChange = { on -> onChange { it.copy(fullScreen = on) } },
             )
-            DelaySlider(
-                delay = settings.typingDelay,
-                onDelayChange = { delay -> onChange { it.copy(typingDelay = delay) } },
+            ValueSlider(
+                title = stringResource(R.string.settings_delay),
+                summary = stringResource(R.string.settings_delay_summary),
+                value = settings.typingDelay,
+                range = TypingDelay.MIN..TypingDelay.MAX,
+                step = 1,
+                format = { stringResource(R.string.settings_delay_value, it / 10f) },
+                onValueChange = { delay -> onChange { it.copy(typingDelay = delay) } },
             )
             ResetButton(onReset)
 
@@ -312,21 +367,30 @@ private fun ResetButton(onReset: () -> Unit) {
     }
 }
 
+/** A setting chosen from [range] in steps of [step], shown with [format]. */
 @Composable
-private fun DelaySlider(delay: Int, onDelayChange: (Int) -> Unit) {
+private fun ValueSlider(
+    title: String,
+    summary: String,
+    value: Int,
+    range: IntRange,
+    step: Int,
+    format: @Composable (Int) -> String,
+    onValueChange: (Int) -> Unit,
+) {
     // Moves freely while dragging and is saved once, when released.
     val slider = rememberSliderState(
-        value = delay.toFloat(),
-        steps = TypingDelay.MAX - TypingDelay.MIN - 1,
-        trackRange = TypingDelay.MIN.toFloat()..TypingDelay.MAX.toFloat(),
+        value = value.toFloat(),
+        steps = (range.last - range.first) / step - 1,
+        trackRange = range.first.toFloat()..range.last.toFloat(),
     )
     // Follow changes made elsewhere, for example with the keyboard's options menu.
-    LaunchedEffect(delay) { slider.value = delay.toFloat() }
-    val shown = stringResource(R.string.settings_delay_value, slider.value.roundToInt() / 10f)
+    LaunchedEffect(value) { slider.value = value.toFloat() }
+    val shown = format(slider.value.roundToInt())
     Column {
-        Text(stringResource(R.string.settings_delay), style = MaterialTheme.typography.titleMedium)
+        Text(title, style = MaterialTheme.typography.titleMedium)
         Text(
-            stringResource(R.string.settings_delay_summary),
+            summary,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -334,7 +398,7 @@ private fun DelaySlider(delay: Int, onDelayChange: (Int) -> Unit) {
             Slider(
                 state = slider,
                 onValueChange = { slider.value = it },
-                onValueChangeFinished = { onDelayChange(slider.value.roundToInt()) },
+                onValueChangeFinished = { onValueChange(slider.value.roundToInt()) },
                 modifier = Modifier
                     .weight(1f)
                     .semantics { stateDescription = shown },

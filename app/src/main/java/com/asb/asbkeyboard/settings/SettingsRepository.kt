@@ -29,6 +29,7 @@ class SettingsRepository(context: Context) {
             val updated = transform(preferences.toSettings())
             preferences[SPEECH] = updated.speech
             preferences[VIBRATION] = updated.vibration
+            preferences[SPEECH_RATE] = SpeechRate.clamp(updated.speechRate)
             preferences[TYPING_DELAY] = TypingDelay.clamp(updated.typingDelay)
             preferences[ERROR_TOLERANCE] = updated.errorTolerance
             preferences[MIC_BUTTON] = updated.micButton
@@ -42,6 +43,7 @@ class SettingsRepository(context: Context) {
         return KeyboardSettings(
             speech = this[SPEECH] ?: defaults.speech,
             vibration = this[VIBRATION] ?: defaults.vibration,
+            speechRate = SpeechRate.clamp(this[SPEECH_RATE] ?: defaults.speechRate),
             typingDelay = TypingDelay.clamp(this[TYPING_DELAY] ?: defaults.typingDelay),
             errorTolerance = this[ERROR_TOLERANCE] ?: defaults.errorTolerance,
             micButton = this[MIC_BUTTON] ?: defaults.micButton,
@@ -53,6 +55,7 @@ class SettingsRepository(context: Context) {
     private companion object {
         val SPEECH = booleanPreferencesKey("speech")
         val VIBRATION = booleanPreferencesKey("vibration")
+        val SPEECH_RATE = intPreferencesKey("speech_rate")
         val TYPING_DELAY = intPreferencesKey("typing_delay")
         val ERROR_TOLERANCE = booleanPreferencesKey("error_tolerance")
         val MIC_BUTTON = booleanPreferencesKey("mic_button")
