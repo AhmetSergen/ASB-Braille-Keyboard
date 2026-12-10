@@ -32,7 +32,7 @@
     <string name="settings_reset_message">Seslendirme, titreşim, hata toleransı, mikrofon düğmesi ve tam ekran klavye açılır, Türkçe karakterler telefonun diline göre ayarlanır, yazma gecikmesi %1$.1f sn olur.</string>
     <string name="settings_reset_confirm">Sıfırla</string>
     <string name="settings_reset_cancel">İptal</string>
-    <string name="settings_lessons">Dersler (oyunlar)</string>
+    <string name="settings_lessons">Dersler</string>
     <string name="settings_try">Deneyin</string>
     <string name="settings_try_hint">Buraya yazın</string>
     <string name="settings_help_title">Nasıl yazılır</string>
