@@ -28,7 +28,7 @@ object Practice {
     /** Words of a series that are a single lowercase letter. Each of the others is a different [Kind]. */
     const val LETTER_WORDS = 6
 
-    /** Whether the Turkish letters are in the game at first: only when the phone's language is Turkish. */
+    /** Whether the phone's language is Turkish: the listening game then speaks Turkish. */
     fun turkishByDefault(deviceLocale: Locale): Boolean = deviceLocale.language == "tr"
 
     fun table(includeTurkish: Boolean): BrailleTable =

@@ -23,8 +23,8 @@ sealed interface Output {
 
 enum class ModeChange { SINGLE_CAPS, WORD_CAPS, NUMBERS, LETTERS, OPTIONS_OPENED, OPTIONS_CLOSED }
 
-/** Options menu actions: dot 4 speech, dot 1 vibration, dots 5 and 2 the typing delay (README "Usage"). */
-enum class OptionAction { TOGGLE_SPEECH, TOGGLE_VIBRATION, DELAY_UP, DELAY_DOWN }
+/** Options menu actions: dot 4 speech, dot 1 vibration, dot 3 Turkish characters, dots 5 and 2 the typing delay (README "Usage"). */
+enum class OptionAction { TOGGLE_SPEECH, TOGGLE_VIBRATION, TOGGLE_TURKISH, DELAY_UP, DELAY_DOWN }
 
 enum class Caps { NONE, SINGLE, WORD }
 
@@ -174,10 +174,11 @@ class BrailleInterpreter(var table: BrailleTable) {
     private companion object {
         val NUMBER_PUNCTUATION = setOf(Cell.parse("2"), Cell.parse("256"))
 
-        // Dots 3 and 6 are not used in the menu.
+        // Dot 6 is not used in the menu.
         val OPTION_CELLS = mapOf(
             Cell.parse("4") to OptionAction.TOGGLE_SPEECH,
             Cell.parse("1") to OptionAction.TOGGLE_VIBRATION,
+            Cell.parse("3") to OptionAction.TOGGLE_TURKISH,
             Cell.parse("5") to OptionAction.DELAY_UP,
             Cell.parse("2") to OptionAction.DELAY_DOWN,
         )

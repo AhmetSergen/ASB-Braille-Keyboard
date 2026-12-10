@@ -47,6 +47,7 @@ import com.asb.asbkeyboard.ASBKeyboard
 import com.asb.asbkeyboard.BuildConfig
 import com.asb.asbkeyboard.R
 import com.asb.asbkeyboard.learn.LearnActivity
+import com.asb.asbkeyboard.learn.ListeningActivity
 import com.asb.asbkeyboard.learn.PracticeActivity
 import com.asb.asbkeyboard.ui.AsbOutlinedButton
 import com.asb.asbkeyboard.ui.AsbTheme
@@ -56,8 +57,8 @@ import kotlin.math.roundToInt
 /**
  * The app's launcher screen: helps turn the keyboard on, holds its settings and has a field to
  * try it. It is meant for setup, often with a sighted helper; the keyboard itself needs no screen.
- * Buttons at the top open the chart of braille characters ([LearnActivity]) and the practice game
- * ([PracticeActivity]).
+ * Buttons at the top open the chart of braille characters ([LearnActivity]) and the two practice
+ * games: by sight ([PracticeActivity]) and by ear, for blind people ([ListeningActivity]).
  */
 class SettingsActivity : ComponentActivity() {
 
@@ -80,6 +81,7 @@ class SettingsActivity : ComponentActivity() {
                     settings = settings,
                     onOpenLearn = { startActivity(Intent(this, LearnActivity::class.java)) },
                     onOpenPractice = { startActivity(Intent(this, PracticeActivity::class.java)) },
+                    onOpenListening = { startActivity(Intent(this, ListeningActivity::class.java)) },
                     onOpenInputSettings = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
                     onChooseKeyboard = { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() },
                     onChange = { transform -> scope.launch { repository.update(transform) } },
@@ -118,6 +120,7 @@ private fun SettingsScreen(
     settings: KeyboardSettings,
     onOpenLearn: () -> Unit,
     onOpenPractice: () -> Unit,
+    onOpenListening: () -> Unit,
     onOpenInputSettings: () -> Unit,
     onChooseKeyboard: () -> Unit,
     onChange: ((KeyboardSettings) -> KeyboardSettings) -> Unit,
@@ -144,13 +147,6 @@ private fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            AsbOutlinedButton(onClick = onOpenLearn, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.learn_open))
-            }
-            AsbOutlinedButton(onClick = onOpenPractice, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.practice_open))
-            }
-
             SectionHeading(stringResource(R.string.settings_setup))
             SetupStep(
                 title = stringResource(R.string.settings_step_enable),
@@ -177,6 +173,12 @@ private fun SettingsScreen(
                 summary = null,
                 checked = settings.vibration,
                 onCheckedChange = { on -> onChange { it.copy(vibration = on) } },
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_turkish),
+                summary = stringResource(R.string.settings_turkish_summary),
+                checked = settings.turkishLetters,
+                onCheckedChange = { on -> onChange { it.copy(turkishLetters = on) } },
             )
             SwitchRow(
                 title = stringResource(R.string.settings_tolerance),
@@ -211,6 +213,17 @@ private fun SettingsScreen(
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            SectionHeading(stringResource(R.string.settings_lessons))
+            AsbOutlinedButton(onClick = onOpenLearn, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.learn_open))
+            }
+            AsbOutlinedButton(onClick = onOpenPractice, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.practice_open))
+            }
+            AsbOutlinedButton(onClick = onOpenListening, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.listen_open))
+            }
 
             SectionHeading(stringResource(R.string.settings_help_title))
             Text(stringResource(R.string.settings_help), style = MaterialTheme.typography.bodyLarge)

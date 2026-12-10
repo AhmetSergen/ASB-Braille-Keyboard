@@ -1,6 +1,7 @@
 package com.asb.asbkeyboard.settings
 
 import com.asb.asbkeyboard.braille.OptionAction
+import java.util.Locale
 
 data class KeyboardSettings(
     /** Speak typed characters and commands. Mode and option announcements are always spoken. */
@@ -14,6 +15,11 @@ data class KeyboardSettings(
     val micButton: Boolean = true,
     /** The keyboard covers the whole screen. Off, it takes the bottom quarter, and the app stays in view. */
     val fullScreen: Boolean = true,
+    /**
+     * ç, ğ, ı, ö, ş and ü on the keyboard, whatever its language, and in the practice games.
+     * At first on only when the phone is in Turkish.
+     */
+    val turkishLetters: Boolean = Locale.getDefault().language == "tr",
 ) {
     val typingDelayMillis: Long get() = typingDelay * 100L
 
@@ -38,6 +44,7 @@ object TypingDelay {
 fun KeyboardSettings.with(action: OptionAction): KeyboardSettings = when (action) {
     OptionAction.TOGGLE_SPEECH -> copy(speech = !speech)
     OptionAction.TOGGLE_VIBRATION -> copy(vibration = !vibration)
+    OptionAction.TOGGLE_TURKISH -> copy(turkishLetters = !turkishLetters)
     OptionAction.DELAY_UP -> copy(typingDelay = TypingDelay.clamp(typingDelay + 1))
     OptionAction.DELAY_DOWN -> copy(typingDelay = TypingDelay.clamp(typingDelay - 1))
 }

@@ -39,6 +39,16 @@ class KeyboardSettingsTest {
     }
 
     @Test
+    fun turkishCharactersToggleOnTheirOwn() {
+        val settings = KeyboardSettings(turkishLetters = false)
+        val turkish = settings.with(OptionAction.TOGGLE_TURKISH)
+        assertTrue(turkish.turkishLetters)
+        assertTrue(turkish.vibration)
+        assertTrue(turkish.speech)
+        assertFalse(turkish.with(OptionAction.TOGGLE_TURKISH).turkishLetters)
+    }
+
+    @Test
     fun delayStaysBetweenATenthAndOneAndAHalfSeconds() {
         var settings = KeyboardSettings()
         repeat(20) { settings = settings.with(OptionAction.DELAY_UP) }

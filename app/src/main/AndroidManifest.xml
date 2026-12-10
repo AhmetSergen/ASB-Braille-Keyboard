@@ -40,6 +40,15 @@
             android:label="@string/practice_title"
             android:parentActivityName=".settings.SettingsActivity" />
 
+        <!-- Listening practice game for blind people. Rotating or resizing does not restart it,
+             so the game in progress and its voice carry on. -->
+        <activity
+            android:name=".learn.ListeningActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:label="@string/listen_title"
+            android:parentActivityName=".settings.SettingsActivity" />
+
         <!-- Class name kept as "ASBKeyboard": renaming it would make Android forget that the user enabled this keyboard. -->
         <service
             android:name=".ASBKeyboard"

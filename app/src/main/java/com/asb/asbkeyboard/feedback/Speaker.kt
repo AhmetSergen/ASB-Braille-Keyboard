@@ -14,12 +14,13 @@ import com.asb.asbkeyboard.R
 import java.util.Locale
 
 /**
- * Spoken feedback. Created once with the keyboard service and shut down with it.
+ * Spoken feedback. Created once with the keyboard service and shut down with it; the listening
+ * game has its own. [onReady] is called once the voice can speak: anything said before is lost.
  *
  * Phrases come from the resources of the keyboard's language (the active subtype), not the
  * phone's language, so the words always match the voice.
  */
-class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
+class Speaker(private val context: Context, private val onReady: () -> Unit = {}) : TextToSpeech.OnInitListener {
     private val tts = TextToSpeech(context, this)
     private var ready = false
     private var locale: Locale = Locale.getDefault()
@@ -39,6 +40,7 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
                 .build(),
         )
         applyLanguage()
+        onReady()
     }
 
     fun setLanguage(locale: Locale) {
@@ -71,7 +73,22 @@ class Speaker(private val context: Context) : TextToSpeech.OnInitListener {
 
     /** Echoes a template such as "Deleted ^1" whose argument keeps its speech hints. */
     fun echoTemplate(@StringRes id: Int, argument: CharSequence) {
-        if (echoEnabled) speak(TextUtils.expandTemplate(strings.getText(id), argument))
+        if (echoEnabled) speak(template(id, argument))
+    }
+
+    /** The phrase [id] in the speech language. */
+    fun phrase(@StringRes id: Int, vararg args: Any): String = strings.getString(id, *args)
+
+    /** The template [id] in the speech language, such as "^1 is ^2", with arguments that keep their speech hints. */
+    fun template(@StringRes id: Int, vararg arguments: CharSequence): CharSequence =
+        TextUtils.expandTemplate(strings.getText(id), *arguments)
+
+    /** Says [text] as it is, after [newAction] rules. */
+    fun say(text: CharSequence) = speak(text)
+
+    /** Stops speaking at once, for example when the screen is left. */
+    fun stop() {
+        if (ready) tts.stop()
     }
 
     fun echoCharacter(text: String) {

@@ -33,6 +33,7 @@ class SettingsRepository(context: Context) {
             preferences[ERROR_TOLERANCE] = updated.errorTolerance
             preferences[MIC_BUTTON] = updated.micButton
             preferences[FULL_SCREEN] = updated.fullScreen
+            preferences[TURKISH_LETTERS] = updated.turkishLetters
         }
     }
 
@@ -45,6 +46,7 @@ class SettingsRepository(context: Context) {
             errorTolerance = this[ERROR_TOLERANCE] ?: defaults.errorTolerance,
             micButton = this[MIC_BUTTON] ?: defaults.micButton,
             fullScreen = this[FULL_SCREEN] ?: defaults.fullScreen,
+            turkishLetters = this[TURKISH_LETTERS] ?: defaults.turkishLetters,
         )
     }
 
@@ -55,5 +57,6 @@ class SettingsRepository(context: Context) {
         val ERROR_TOLERANCE = booleanPreferencesKey("error_tolerance")
         val MIC_BUTTON = booleanPreferencesKey("mic_button")
         val FULL_SCREEN = booleanPreferencesKey("full_screen")
+        val TURKISH_LETTERS = booleanPreferencesKey("turkish_letters")
     }
 }

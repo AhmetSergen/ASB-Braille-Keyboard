@@ -84,6 +84,22 @@ object BrailleTables {
         prefixed = PREFIXED,
     )
 
-    fun forLanguage(languageTag: String): BrailleTable =
-        if (Locale.forLanguageTag(languageTag).language == "tr") TURKISH else ENGLISH
+    /**
+     * The keyboard's table. The language (the keyboard's subtype) decides how capitals are made
+     * (Turkish i becomes İ) and the voice; [turkishLetters], a setting, adds ç, ğ, ı, ö, ş and ü.
+     */
+    fun forLanguage(languageTag: String, turkishLetters: Boolean): BrailleTable {
+        val turkishLanguage = Locale.forLanguageTag(languageTag).language == "tr"
+        return when {
+            turkishLanguage && turkishLetters -> TURKISH
+            !turkishLanguage && !turkishLetters -> ENGLISH
+            else -> BrailleTable(
+                locale = if (turkishLanguage) TURKISH.locale else ENGLISH.locale,
+                letters = if (turkishLetters) TURKISH.letters else ENGLISH.letters,
+                punctuation = PUNCTUATION,
+                digits = DIGITS,
+                prefixed = PREFIXED,
+            )
+        }
+    }
 }

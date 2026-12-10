@@ -26,6 +26,7 @@ import com.asb.asbkeyboard.braille.Cell
 import com.asb.asbkeyboard.braille.Touch
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -85,6 +86,19 @@ class BrailleInputView(context: Context) : View(context) {
             }
         }
 
+    /**
+     * Pixels at the top of the view that text is drawn over, as the listening game does when it is
+     * full screen. The zones still reach the top, so touches work as ever; only the top row's rings
+     * and numbers move down below the text, and all six shrink alike to fit.
+     */
+    var labelInsetTop = 0
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
     /** Short state shown at the top for sighted helpers: options menu, numbers or capitals. */
     var status: String = ""
         set(value) {
@@ -109,6 +123,18 @@ class BrailleInputView(context: Context) : View(context) {
 
     /** The system bars and display cutout, kept so the padding can follow [heightFraction]. */
     private var bars = Insets.NONE
+
+    /**
+     * Whether the view keeps its zones clear of the system bars itself, as the keyboard window
+     * needs. A screen that already lays out around the bars, such as the listening game, turns it off.
+     */
+    var fitsSystemBars = true
+        set(value) {
+            if (field != value) {
+                field = value
+                updatePadding()
+            }
+        }
 
     /** Whether the microphone button is shown in the bottom right corner, over part of dot 6. */
     var micVisible = true
@@ -204,6 +230,10 @@ class BrailleInputView(context: Context) : View(context) {
 
     /** Only a full screen keyboard reaches up to the status bar; a shorter one starts below it. */
     private fun updatePadding() {
+        if (!fitsSystemBars) {
+            setPadding(0, 0, 0, 0)
+            return
+        }
         setPadding(bars.left, if (heightFraction >= 1f) bars.top else 0, bars.right, bars.bottom)
     }
 
@@ -461,8 +491,12 @@ class BrailleInputView(context: Context) : View(context) {
         if (grid.isEmpty) return
         val columnWidth = grid.width() / 2
         val rowHeight = grid.height() / 3
-        val dotRadius = min(columnWidth, rowHeight) * 0.38f
-        labelPaint.textSize = min(sp(100f), rowHeight * 0.5f)
+        // The part of the top row that [labelInsetTop] leaves clear sizes all six rings.
+        val labelTop = max(grid.top, labelInsetTop.toFloat())
+        val topRowClear = (grid.top + rowHeight - labelTop).coerceAtLeast(0f)
+        val scale = (min(columnWidth, topRowClear) / min(columnWidth, rowHeight)).coerceIn(MIN_LABEL_SCALE, 1f)
+        val dotRadius = min(columnWidth, rowHeight) * 0.38f * scale
+        labelPaint.textSize = min(sp(100f), rowHeight * 0.5f) * scale
         val labelOffset = (labelPaint.descent() + labelPaint.ascent()) / 2
 
         val pressed = mutableSetOf<Int>()
@@ -488,15 +522,17 @@ class BrailleInputView(context: Context) : View(context) {
                 val isPressed = dot in pressed
                 val isRaised = dot in raisedDots
                 if (isPressed) canvas.drawRect(zone, pressedPaint)
+                val centerX = zone.centerX()
+                val centerY = if (row == 0) (labelTop + zone.bottom) / 2 else zone.centerY()
                 if (isRaised) {
-                    canvas.drawCircle(zone.centerX(), zone.centerY(), dotRadius, dotPaint)
+                    canvas.drawCircle(centerX, centerY, dotRadius, dotPaint)
                 } else {
                     // An empty ring round the number; black on a pressed zone, where yellow would not show.
                     ringPaint.color = if (isPressed) backgroundColor else textColor
-                    canvas.drawCircle(zone.centerX(), zone.centerY(), dotRadius - ringPaint.strokeWidth / 2, ringPaint)
+                    canvas.drawCircle(centerX, centerY, dotRadius - ringPaint.strokeWidth / 2, ringPaint)
                 }
                 labelPaint.color = if (isPressed || isRaised) backgroundColor else textColor
-                canvas.drawText(dot.toString(), zone.centerX(), zone.centerY() - labelOffset, labelPaint)
+                canvas.drawText(dot.toString(), centerX, centerY - labelOffset, labelPaint)
             }
         }
 
@@ -541,8 +577,11 @@ class BrailleInputView(context: Context) : View(context) {
         /** How long a finger must rest without moving to open or close the options menu. */
         const val LONG_HOLD_MILLIS = 6_000L
 
+        /** The smallest the rings get to keep clear of [labelInsetTop]. */
+        private const val MIN_LABEL_SCALE = 0.4f
+
         /** The shortest a keyboard that is not full screen gets: three rows of 60 dp. */
-        private const val MIN_HEIGHT_DP = 180f
+        const val MIN_HEIGHT_DP = 180f
 
         /** A swipe is a movement of at least a quarter of the keyboard's shorter side. */
         private const val SWIPE_FRACTION = 0.25f

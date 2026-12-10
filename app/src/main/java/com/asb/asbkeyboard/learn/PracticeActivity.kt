@@ -41,7 +41,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -60,6 +59,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -81,10 +81,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.asb.asbkeyboard.R
 import com.asb.asbkeyboard.braille.BrailleTable
 import com.asb.asbkeyboard.braille.Cell
 import com.asb.asbkeyboard.feedback.SymbolNames
+import com.asb.asbkeyboard.settings.SettingsRepository
 import com.asb.asbkeyboard.ui.AsbTheme
 import com.asb.asbkeyboard.ui.TitleBar
 
@@ -113,11 +115,12 @@ private enum class Mode(@StringRes val label: Int) {
 @Composable
 private fun PracticeScreen(onBack: () -> Unit) {
     var mode by rememberSaveable { mutableStateOf(Mode.LETTER) }
-    // Follows the phone's own language, not a language chosen for this app alone:
-    // on when the phone is in Turkish, off otherwise.
-    var includeTurkish by rememberSaveable {
-        mutableStateOf(Practice.turkishByDefault(Resources.getSystem().configuration.locales[0]))
-    }
+    // The Turkish letters follow the keyboard's "Turkish characters" setting. Until it is read,
+    // there is no game yet, so a game is never started with the wrong letters.
+    val context = LocalContext.current
+    val repository = remember { SettingsRepository(context) }
+    val settings by repository.settings.collectAsStateWithLifecycle(initialValue = null)
+    val includeTurkish = settings?.turkishLetters ?: return
     val table = Practice.table(includeTurkish)
     val pool = remember(table) { Practice.pool(table) }
     Scaffold { padding ->
@@ -140,9 +143,8 @@ private fun PracticeScreen(onBack: () -> Unit) {
                 // While an answer is typed, the keyboard leaves little room: the cells matter then, not these.
                 if (!keyboardOpen()) {
                     ModeChooser(mode, onModeChange = { mode = it })
-                    TurkishSwitch(includeTurkish, onChange = { includeTurkish = it })
                 }
-                // Another mode or alphabet starts a new game.
+                // Another mode, or the Turkish characters setting changed, starts a new game.
                 key(mode, includeTurkish) {
                     when (mode) {
                         Mode.LETTER -> LetterGame(table)
@@ -177,32 +179,6 @@ private fun ModeChooser(mode: Mode, onModeChange: (Mode) -> Unit) {
                 Text(stringResource(choice.label))
             }
         }
-    }
-}
-
-@Composable
-private fun TurkishSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
-    // The whole row is one switch, so it is a large touch target and one TalkBack item.
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            Modifier
-                .weight(1f)
-                .padding(end = 16.dp),
-        ) {
-            Text(stringResource(R.string.practice_turkish), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.practice_turkish_summary),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

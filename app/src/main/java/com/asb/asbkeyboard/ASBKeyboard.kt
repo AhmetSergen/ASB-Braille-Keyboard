@@ -15,11 +15,11 @@ import com.asb.asbkeyboard.braille.Caps
 import com.asb.asbkeyboard.braille.Cell
 import com.asb.asbkeyboard.braille.CellRecognizer
 import com.asb.asbkeyboard.braille.Indicators
-import com.asb.asbkeyboard.braille.ModeChange
 import com.asb.asbkeyboard.braille.OptionAction
 import com.asb.asbkeyboard.braille.Output
 import com.asb.asbkeyboard.braille.Touch
 import com.asb.asbkeyboard.feedback.Haptics
+import com.asb.asbkeyboard.feedback.ModeNames
 import com.asb.asbkeyboard.feedback.Speaker
 import com.asb.asbkeyboard.input.BrailleInputView
 import com.asb.asbkeyboard.input.BrailleInputView.Swipe
@@ -61,6 +61,9 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     private val recognizer = CellRecognizer()
     private val interpreter = BrailleInterpreter(BrailleTables.ENGLISH)
     private var settings = KeyboardSettings()
+
+    /** The language of the keyboard's subtype, as a BCP 47 tag. */
+    private var languageTag = Locale.getDefault().toLanguageTag()
     private var inputView: BrailleInputView? = null
     private var commitJob: Job? = null
 
@@ -342,7 +345,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
                     if (output.text.isNotEmpty()) echoCharacter(output.text)
                 }
                 is Output.Mode -> {
-                    speaker.announce(textFor(output.change))
+                    speaker.announce(ModeNames.of(output.change))
                     haptic = maxOf(haptic, Haptics.Kind.MODE)
                 }
                 is Output.Prefix -> {
@@ -366,15 +369,6 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         if (!passwordField) speaker.echoCharacter(text)
     }
 
-    private fun textFor(change: ModeChange): Int = when (change) {
-        ModeChange.SINGLE_CAPS -> R.string.speak_single_caps
-        ModeChange.WORD_CAPS -> R.string.speak_word_caps
-        ModeChange.NUMBERS -> R.string.speak_numbers
-        ModeChange.LETTERS -> R.string.speak_letters
-        ModeChange.OPTIONS_OPENED -> R.string.speak_options_on
-        ModeChange.OPTIONS_CLOSED -> R.string.speak_options_off
-    }
-
     private fun applyOption(action: OptionAction) {
         val updated = settings.with(action)
         applySettings(updated) // at once, so the very next character uses it
@@ -382,7 +376,12 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         // with what was heard if the saved settings had not finished loading yet.
         scope.launch {
             settingsRepository.update {
-                it.copy(speech = updated.speech, vibration = updated.vibration, typingDelay = updated.typingDelay)
+                it.copy(
+                    speech = updated.speech,
+                    vibration = updated.vibration,
+                    typingDelay = updated.typingDelay,
+                    turkishLetters = updated.turkishLetters,
+                )
             }
         }
         when (action) {
@@ -390,6 +389,8 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
                 speaker.announce(if (updated.speech) R.string.speak_speech_on else R.string.speak_speech_off)
             OptionAction.TOGGLE_VIBRATION ->
                 speaker.announce(if (updated.vibration) R.string.speak_vibration_on else R.string.speak_vibration_off)
+            OptionAction.TOGGLE_TURKISH ->
+                speaker.announce(if (updated.turkishLetters) R.string.speak_turkish_on else R.string.speak_turkish_off)
             OptionAction.DELAY_UP, OptionAction.DELAY_DOWN -> speaker.announce(R.string.speak_delay, updated.typingDelay)
         }
     }
@@ -397,7 +398,9 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     // endregion
 
     private fun applySettings(newSettings: KeyboardSettings) {
+        val turkishChanged = newSettings.turkishLetters != settings.turkishLetters
         settings = newSettings
+        if (turkishChanged) updateTable()
         speaker.echoEnabled = newSettings.speech
         haptics.enabled = newSettings.vibration
         inputView?.errorTolerance = newSettings.errorTolerance
@@ -411,8 +414,13 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     }
 
     private fun applySubtype(subtype: InputMethodSubtype?) {
-        val languageTag = subtype?.languageTag?.takeIf { it.isNotEmpty() } ?: Locale.getDefault().toLanguageTag()
-        val table = BrailleTables.forLanguage(languageTag)
+        languageTag = subtype?.languageTag?.takeIf { it.isNotEmpty() } ?: Locale.getDefault().toLanguageTag()
+        updateTable()
+    }
+
+    /** The keyboard's language and the Turkish characters setting together make its braille table. */
+    private fun updateTable() {
+        val table = BrailleTables.forLanguage(languageTag, settings.turkishLetters)
         interpreter.table = table
         speaker.setLanguage(table.locale)
     }

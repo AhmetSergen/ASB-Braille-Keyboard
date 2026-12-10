@@ -48,9 +48,24 @@ class BrailleTableTest {
 
     @Test
     fun tableFollowsLanguage() {
-        assertSame(BrailleTables.TURKISH, BrailleTables.forLanguage("tr-TR"))
-        assertSame(BrailleTables.TURKISH, BrailleTables.forLanguage("tr"))
-        assertSame(BrailleTables.ENGLISH, BrailleTables.forLanguage("en-US"))
-        assertSame(BrailleTables.ENGLISH, BrailleTables.forLanguage(""))
+        assertSame(BrailleTables.TURKISH, BrailleTables.forLanguage("tr-TR", turkishLetters = true))
+        assertSame(BrailleTables.TURKISH, BrailleTables.forLanguage("tr", turkishLetters = true))
+        assertSame(BrailleTables.ENGLISH, BrailleTables.forLanguage("en-US", turkishLetters = false))
+        assertSame(BrailleTables.ENGLISH, BrailleTables.forLanguage("", turkishLetters = false))
+    }
+
+    @Test
+    fun turkishLettersAreASettingOfTheirOwn() {
+        // English with the Turkish letters: the letters are added, capitals stay English.
+        val english = BrailleTables.forLanguage("en-US", turkishLetters = true)
+        assertEquals(BrailleTables.TURKISH.letters, english.letters)
+        assertEquals(BrailleTables.ENGLISH.locale, english.locale)
+        assertEquals('ç', english.letterOrPunctuation(Cell.parse("16")))
+
+        // Turkish without them: no ç, but i still becomes İ.
+        val turkish = BrailleTables.forLanguage("tr-TR", turkishLetters = false)
+        assertEquals(BrailleTables.ENGLISH.letters, turkish.letters)
+        assertEquals(BrailleTables.TURKISH.locale, turkish.locale)
+        assertNull(turkish.letterOrPunctuation(Cell.parse("16")))
     }
 }

@@ -14,7 +14,8 @@ Open "ASB Braille Keyboard" from the app list. Its setup screen has two buttons:
 2. "Choose keyboard": make it the current keyboard.<br>
 The screen shows "Done" next to each step once it is complete, and has a field to try the keyboard.<br>
 The "Learn braille characters" button at the top of the screen opens a chart of every character the keyboard knows: letters, Turkish letters, indicators, numbers, punctuation and two-cell symbols, each drawn as a six-dot cell with its dot numbers. TalkBack reads each one, for example "d, dots 1 4 5".<br>
-The "Braille practice game (visual)" button under it opens a small game with two modes. "Guess the letter" shows 10 short braille words: mostly single letters, along with capitals, words in capitals, numbers and punctuation, with the indicators they need. Type them in order with a space between words and press "Check". "Guess the braille" shows one letter or punctuation mark at a time: touch its dots, then press "Send". Every answer is marked right or wrong, and wrong answers show the correct one. The "Include Turkish letters" switch adds ç, ğ, ı, ö, ş and ü.<br>
+The "Braille practice game (visual)" button under it opens a small game with two modes. "Guess the letter" shows 10 short braille words: mostly single letters, along with capitals, words in capitals, numbers and punctuation, with the indicators they need. Type them in order with a space between words and press "Check". "Guess the braille" shows one letter or punctuation mark at a time: touch its dots, then press "Send". Every answer is marked right or wrong, and wrong answers show the correct one. Both games include ç, ğ, ı, ö, ş and ü when the "Turkish characters" setting is on.<br>
+The "Braille practice game (auditory)" button opens a game for blind people. It says a character (a letter, a digit or a symbol) and the player writes it with the braille dots, on a braille surface with the same six zones as the keyboard, so the keyboard does not need to be turned on. The surface is as big as the keyboard: the whole screen, with the game's text written over its top, or the bottom quarter when "Full screen keyboard" is off, with the text above it. A digit needs the number indicator and a two-cell symbol both of its cells, as when typing. The game says whether the answer was right; after a wrong answer it says what was written and which dots make the right character, and asks again. Swipe up to hear the character again, right to skip it, left to cancel the dots touched so far, down to leave the game. The score counts the characters written right the first time, out of 10.<br>
 This can also be done in the device settings: "Language and Input", "On-screen keyboard", "Manage keyboards" (the user interface may differ from device to device).
 When any text area is focused, the keyboard can be chosen with the "Choose input method" key (usually in the bottom corner of the screen while a keyboard is open).
 
@@ -67,9 +68,10 @@ When the options screen is open, the keyboard gives feedback with voice and vibr
 While in the options screen, sound and vibration can be turned on and off, and the writing delay can be adjusted. <br>
 Section number 4 turns voice feedback on or off (each touch switches it).<br>
 Section number 1 turns vibration on or off (each touch switches it).<br>
+Section number 3 turns the Turkish characters on or off (each touch switches it).<br>
 Section number 2 reduces writing delay (to portrayal faster).<br>
 Section number 5 increases the writing delay (to portrayal slowly).<br>
-The keyboard says the new state, for example "Vibration off". Sections 3 and 6 are not used in the options screen.<br>
+The keyboard says the new state, for example "Vibration off". Section 6 is not used in the options screen.<br>
 In order to exit the options screen of the keyboard, a braille sign containing all the raised points (123456) must be entered.<br>
 When the options screen is closed, the keyboard gives feedback with voice and vibration.<br>
 The options are saved and kept when the phone restarts. They can also be changed on the setup screen, where "Reset to defaults" puts every setting back as it was when the keyboard was installed.<br>
@@ -77,7 +79,7 @@ The options are saved and kept when the phone restarts. They can also be changed
 ### Passwords, languages and TalkBack
 
 In password fields, typed characters are never spoken, so people nearby cannot hear the password. If vibration is on, it still confirms every character.<br>
-The keyboard has English and Turkish braille (Turkish adds ç, ğ, ı, ö, ş, ü). The language also chooses the voice. Turn on the languages you need in the keyboard's settings in the device settings, and switch between them with the system's keyboard switcher, as with any other keyboard.<br>
+The keyboard has English and Turkish braille. The language chooses the voice and how capitals are made (in Turkish, i becomes İ). The Turkish characters ç, ğ, ı, ö, ş and ü come with the "Turkish characters" setting, in either language: it is a switch on the setup screen, and dot 3 in the options. It is on at first when the phone is in Turkish. Turn on the languages you need in the keyboard's settings in the device settings, and switch between them with the system's keyboard switcher, as with any other keyboard.<br>
 The keyboard works with TalkBack: the dots are registered when the finger is lifted.<br>
 
 ## Building
@@ -484,7 +486,8 @@ Uygulama listesinden "ASB Braille Keyboard" açılır. Kurulum ekranında iki d�
 2. "Klavye seç": geçerli klavye olarak seçilir.<br>
 Her adım tamamlandığında yanında "Tamam" yazar. Ekranda klavyeyi denemek için bir yazı alanı da vardır.<br>
 Ekranın üstündeki "Braille karakterlerini öğren" düğmesi, klavyenin tanıdığı tüm karakterlerin tablosunu açar: harfler, Türkçe harfler, belirteçler, rakamlar, noktalama işaretleri ve iki hücreli işaretler, her biri nokta numaralarıyla altı noktalı bir hücre olarak çizilir. TalkBack her birini okur, örneğin "d, nokta 1 4 5".<br>
-Altındaki "Braille alıştırma oyunu (görsel)" düğmesi, iki modlu küçük bir oyun açar. "Harfi bul" 10 kısa Braille kelimesi gösterir: çoğu tek harftir, aralarında büyük harfler, büyük harfli kelimeler, rakamlar ve noktalama işaretleri, gereken belirteçleriyle birlikte yer alır. Kelimeleri aralarında boşluk bırakarak sırayla yazıp "Kontrol et"e basın. "Braille'i bul" her seferinde bir harf ya da noktalama işareti gösterir: noktalarına dokunup "Gönder"e basın. Her cevap doğru ya da yanlış olarak işaretlenir, yanlış cevaplarda doğrusu gösterilir. "Türkçe harfleri ekle" düğmesi ç, ğ, ı, ö, ş ve ü harflerini ekler.<br>
+Altındaki "Braille alıştırma oyunu (görsel)" düğmesi, iki modlu küçük bir oyun açar. "Harfi bul" 10 kısa Braille kelimesi gösterir: çoğu tek harftir, aralarında büyük harfler, büyük harfli kelimeler, rakamlar ve noktalama işaretleri, gereken belirteçleriyle birlikte yer alır. Kelimeleri aralarında boşluk bırakarak sırayla yazıp "Kontrol et"e basın. "Braille'i bul" her seferinde bir harf ya da noktalama işareti gösterir: noktalarına dokunup "Gönder"e basın. Her cevap doğru ya da yanlış olarak işaretlenir, yanlış cevaplarda doğrusu gösterilir. "Türkçe karakterler" ayarı açıksa iki oyuna da ç, ğ, ı, ö, ş ve ü harfleri katılır.<br>
+"Braille alıştırma oyunu (işitsel)" düğmesi görme engelliler için bir oyun açar. Oyun bir karakter (harf, rakam veya işaret) söyler, oyuncu da onu klavyeyle aynı altı bölgeye sahip bir Braille yüzeyinde, Braille noktalarıyla yazar; bu yüzden klavyenin etkin olması gerekmez. Yüzey klavye kadar büyüktür: tüm ekran (oyunun yazıları yüzeyin üst kısmına yazılır) ya da "Tam ekran klavye" kapalıysa ekranın alt çeyreği (yazılar yüzeyin üstünde kalır). Yazarken olduğu gibi, rakam için rakam belirteci, iki hücreli bir işaret için de iki hücresi gerekir. Oyun cevabın doğru olup olmadığını söyler; yanlış cevaptan sonra ne yazıldığını ve doğru karakterin hangi noktalarla yazıldığını söyler ve yeniden sorar. Karakteri yeniden dinlemek için yukarı, geçmek için sağa, o ana kadar dokunulan noktaları iptal etmek için sola, oyundan çıkmak için aşağı kaydırın. Puan, 10 karakterden ilk denemede doğru yazılanları sayar.<br>
 Bu işlemler cihazın ayarlarından da yapılabilir: "Dil ve Giriş" sekmesinde, "Ekran Klavyesi" sekmesinde, "Klavyeleri yönet" kısmında "ASB Braille Keyboard" aktif hale getirilir.
 Herhangi bir yazı alanına odaklanıldığında "Klavye seç" tuşuna (genellikle klavye açıldığında ekranın alt köşesinde çıkar) basılarak "ASB Braille Keyboard" seçilebilir.
 
@@ -537,9 +540,10 @@ Ayarlar ekranına girildiğinde klavye ses ve titreşim ile geri bildirim verir.
 Ayarlar açık iken ses ve titreşim açılıp kapatılabilir ve yazma gecikmesi ayarlanabilir. <br>
 4 numaralı nokta sesli geri bildirimleri açar veya kapatır (her dokunuşta değiştirir).<br>
 1 numaralı nokta titreşimleri açar veya kapatır (her dokunuşta değiştirir).<br>
+3 numaralı nokta Türkçe karakterleri açar veya kapatır (her dokunuşta değiştirir).<br>
 2 numaralı nokta yazma gecikmesini azaltır (betimlenen karakter daha hızlı girilir).<br>
 5 numaralı nokta yazma gecikmesini arttırır (betimlenen karakter daha yavaş girilir).<br>
-Klavye yeni durumu söyler, örneğin "Titreşim kapalı". 3 ve 6 numaralı noktalar ayarlar ekranında kullanılmaz.<br>
+Klavye yeni durumu söyler, örneğin "Titreşim kapalı". 6 numaralı nokta ayarlar ekranında kullanılmaz.<br>
 Klavyenin ayarlar ekranından çıkış yapabilmek için, tüm kabartma noktalarını içeren bir braille işareti (123456) betimlenmelidir.<br>
 Ayarlar ekranından çıkıldığında klavye ses ve titreşim ile geri bildirim verir.<br>
 Ayarlar kaydedilir ve telefon yeniden başlatıldığında da korunur. Kurulum ekranından da değiştirilebilir; oradaki "Varsayılanlara sıfırla" düğmesi tüm ayarları klavye ilk kurulduğundaki haline döndürür.<br>
@@ -547,5 +551,5 @@ Ayarlar kaydedilir ve telefon yeniden başlatıldığında da korunur. Kurulum e
 ### Şifreler, diller ve TalkBack
 
 Şifre alanlarında yazılan karakterler asla seslendirilmez; böylece çevredekiler şifreyi duyamaz. Titreşim açıksa her karakter yine titreşimle onaylanır.<br>
-Klavyede İngilizce ve Türkçe Braille vardır (Türkçe; ç, ğ, ı, ö, ş, ü harflerini ekler). Dil, seslendirmenin dilini de belirler. Gereken diller cihaz ayarlarında klavyenin ayarlarından açılır ve diğer klavyelerde olduğu gibi sistemin klavye değiştirme düğmesiyle aralarında geçilir.<br>
+Klavyede İngilizce ve Türkçe Braille vardır. Dil, seslendirmenin dilini ve büyük harflerin nasıl yazılacağını belirler (Türkçede i, İ olur). ç, ğ, ı, ö, ş ve ü harfleri, iki dilde de "Türkçe karakterler" ayarıyla gelir: bu ayar kurulum ekranında bir anahtar, ayarlar menüsünde de 3 numaralı noktadır. Telefon Türkçe ise başta açıktır. Gereken diller cihaz ayarlarında klavyenin ayarlarından açılır ve diğer klavyelerde olduğu gibi sistemin klavye değiştirme düğmesiyle aralarında geçilir.<br>
 Klavye TalkBack ile de çalışır: noktalar parmak kaldırıldığında kaydedilir.<br>
