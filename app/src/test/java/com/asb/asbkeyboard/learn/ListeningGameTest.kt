@@ -133,6 +133,17 @@ class ListeningGameTest {
     }
 
     @Test
+    fun revealForgetsTheCellsAndCostsTheFirstTry() {
+        val game = ListeningGame(english, listOf('2', 'a'))
+        game.write("3456")
+        assertEquals('2', game.reveal())
+        assertFalse(game.isWriting)
+        assertEquals('2', game.current)
+        assertEquals(Step.Correct('2', firstTry = false), game.write("3456", "12"))
+        assertEquals(0, game.score)
+    }
+
+    @Test
     fun skipMovesOnWithoutScoring() {
         val game = ListeningGame(english, listOf('a', 'b'))
         game.write("3456")

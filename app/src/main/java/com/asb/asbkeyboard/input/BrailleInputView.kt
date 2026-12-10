@@ -26,7 +26,6 @@ import com.asb.asbkeyboard.braille.Cell
 import com.asb.asbkeyboard.braille.Touch
 import kotlin.math.abs
 import kotlin.math.hypot
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -79,19 +78,6 @@ class BrailleInputView(context: Context) : View(context) {
 
     /** Dots of the character being typed, drawn as filled circles. */
     var raisedDots: Cell = Cell.EMPTY
-        set(value) {
-            if (field != value) {
-                field = value
-                invalidate()
-            }
-        }
-
-    /**
-     * Pixels at the top of the view that text is drawn over, as the listening game does when it is
-     * full screen. The zones still reach the top, so touches work as ever; only the top row's rings
-     * and numbers move down below the text, and all six shrink alike to fit.
-     */
-    var labelInsetTop = 0
         set(value) {
             if (field != value) {
                 field = value
@@ -491,12 +477,8 @@ class BrailleInputView(context: Context) : View(context) {
         if (grid.isEmpty) return
         val columnWidth = grid.width() / 2
         val rowHeight = grid.height() / 3
-        // The part of the top row that [labelInsetTop] leaves clear sizes all six rings.
-        val labelTop = max(grid.top, labelInsetTop.toFloat())
-        val topRowClear = (grid.top + rowHeight - labelTop).coerceAtLeast(0f)
-        val scale = (min(columnWidth, topRowClear) / min(columnWidth, rowHeight)).coerceIn(MIN_LABEL_SCALE, 1f)
-        val dotRadius = min(columnWidth, rowHeight) * 0.38f * scale
-        labelPaint.textSize = min(sp(100f), rowHeight * 0.5f) * scale
+        val dotRadius = min(columnWidth, rowHeight) * 0.38f
+        labelPaint.textSize = min(sp(100f), rowHeight * 0.5f)
         val labelOffset = (labelPaint.descent() + labelPaint.ascent()) / 2
 
         val pressed = mutableSetOf<Int>()
@@ -523,7 +505,7 @@ class BrailleInputView(context: Context) : View(context) {
                 val isRaised = dot in raisedDots
                 if (isPressed) canvas.drawRect(zone, pressedPaint)
                 val centerX = zone.centerX()
-                val centerY = if (row == 0) (labelTop + zone.bottom) / 2 else zone.centerY()
+                val centerY = zone.centerY()
                 if (isRaised) {
                     canvas.drawCircle(centerX, centerY, dotRadius, dotPaint)
                 } else {
@@ -576,9 +558,6 @@ class BrailleInputView(context: Context) : View(context) {
     companion object {
         /** How long a finger must rest without moving to open or close the options menu. */
         const val LONG_HOLD_MILLIS = 6_000L
-
-        /** The smallest the rings get to keep clear of [labelInsetTop]. */
-        private const val MIN_LABEL_SCALE = 0.4f
 
         /** The shortest a keyboard that is not full screen gets: three rows of 60 dp. */
         const val MIN_HEIGHT_DP = 180f

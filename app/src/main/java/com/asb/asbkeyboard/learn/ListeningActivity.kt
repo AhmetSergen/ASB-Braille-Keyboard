@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -31,17 +30,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -72,7 +65,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * The listening game, for blind people: a character is spoken, and the player writes it on a
@@ -288,13 +280,13 @@ private class ListeningSession(
 
     // endregion
 
-    // region Swipes: up to hear it again, right to skip, left to cancel, down to leave
+    // region Swipes: up to hear it again, right to skip, left to hear the answer, down to leave
 
     override fun onSwipe(direction: Swipe) {
         when (direction) {
             Swipe.UP -> if (finished) restart() else say(emptyList(), thenPrompt = true)
             Swipe.RIGHT -> skip()
-            Swipe.LEFT -> cancel()
+            Swipe.LEFT -> reveal()
             // As the keyboard closes with a swipe down, the game is left with one.
             Swipe.DOWN -> {
                 discardCell()
@@ -318,15 +310,15 @@ private class ListeningSession(
         val char = game.skip() ?: return
         refresh()
         haptics.play(Haptics.Kind.COMMIT)
-        say(listOf(speaker.phrase(R.string.listen_skipped), answer(char)), thenPrompt = true)
+        say(listOf(speaker.phrase(R.string.listen_skipped)), thenPrompt = true)
     }
 
-    private fun cancel() {
-        val had = !recognizer.isEmpty or game.cancel()
+    /** Forgets the dots touched so far and says the answer, with its dots. */
+    private fun reveal() {
         discardCell()
-        if (!had) return
+        val char = game.reveal() ?: return
         haptics.play(Haptics.Kind.COMMIT)
-        say(listOf(speaker.phrase(R.string.speak_cancelled)), thenPrompt = false)
+        say(listOf(answer(char)), thenPrompt = false)
     }
 
     // endregion
@@ -361,13 +353,14 @@ private class ListeningSession(
 
             is Step.Wrong -> {
                 haptics.play(Haptics.Kind.ERROR)
+                // Only what was written, not the answer's dots: swipe left to hear those.
                 val wrote = if (step.typed != null) {
                     speaker.template(R.string.listen_wrote, speaker.describe(step.typed))
                 } else {
-                    speaker.template(R.string.listen_not_character, cellsText(step.cells))
+                    speaker.phrase(R.string.listen_not_character)
                 }
                 say(
-                    listOf(speaker.phrase(R.string.practice_wrong), wrote, answer(step.expected), speaker.phrase(R.string.listen_try_again)),
+                    listOf(speaker.phrase(R.string.practice_wrong), wrote, speaker.phrase(R.string.listen_try_again)),
                     thenPrompt = false,
                 )
             }
@@ -432,19 +425,15 @@ private fun ListeningScreen(session: ListeningSession, onBack: () -> Unit) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val cutout = WindowInsets.displayCutout
             if (heightFraction >= 1f) {
-                // As the full screen keyboard: the braille surface covers the screen, and the game's
-                // text is written over its top. The text takes no touches and is hidden from TalkBack,
-                // so every touch is a dot; the game says it all aloud anyway. The top row's rings
-                // move down below the text.
-                var surfaceTop by remember { mutableFloatStateOf(0f) }
-                var textBottom by remember { mutableFloatStateOf(0f) }
+                // As the full screen keyboard: the braille surface covers the screen, laid out exactly
+                // as the keyboard, and the game's text is written over its top, on no background of
+                // its own. The text takes no touches and is hidden from TalkBack, so every touch is a
+                // dot; the game says it all aloud anyway.
                 BrailleSurface(
                     session,
                     Modifier
                         .fillMaxSize()
-                        .windowInsetsPadding(WindowInsets.systemBars.union(cutout))
-                        .onGloballyPositioned { surfaceTop = it.positionInRoot().y },
-                    labelInsetTop = (textBottom - surfaceTop).roundToInt().coerceAtLeast(0),
+                        .windowInsetsPadding(WindowInsets.systemBars.union(cutout)),
                 )
                 GameText(
                     session,
@@ -452,8 +441,6 @@ private fun ListeningScreen(session: ListeningSession, onBack: () -> Unit) {
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .fillMaxWidth()
-                        .onGloballyPositioned { textBottom = it.boundsInRoot().bottom }
-                        .background(Color.Black.copy(alpha = 0.85f))
                         .windowInsetsPadding(
                             WindowInsets.statusBars.union(cutout).only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                         )
@@ -539,7 +526,7 @@ private fun GameText(session: ListeningSession, compact: Boolean, modifier: Modi
 
 /** The braille surface: the keyboard's own view, without the microphone button. */
 @Composable
-private fun BrailleSurface(session: ListeningSession, modifier: Modifier, labelInsetTop: Int = 0) {
+private fun BrailleSurface(session: ListeningSession, modifier: Modifier) {
     AndroidView(
         factory = { context ->
             BrailleInputView(context).apply {
@@ -551,6 +538,5 @@ private fun BrailleSurface(session: ListeningSession, modifier: Modifier, labelI
             }
         },
         modifier = modifier,
-        update = { it.labelInsetTop = labelInsetTop },
     )
 }

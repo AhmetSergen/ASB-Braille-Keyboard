@@ -112,6 +112,17 @@ class ListeningGame(private val table: BrailleTable, questions: List<Char>) {
         return had
     }
 
+    /**
+     * Gives up on the cells written so far to hear the answer: the question is then no longer
+     * right the first time. Returns the character asked for, or null once the game is over.
+     */
+    fun reveal(): Char? {
+        val char = current ?: return null
+        cancel()
+        missed = true
+        return char
+    }
+
     /** Moves on to the next question without an answer. Returns the character skipped. */
     fun skip(): Char? {
         val char = current ?: return null

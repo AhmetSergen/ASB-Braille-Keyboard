@@ -94,11 +94,11 @@
     <!-- Dinleme oyunu: bir karakter söylenir ve Braille ile yazılır. Sesli okunur, gören bir yardımcı için de gösterilir.
          ^1 ve ^2, seslendirilen karakterler ve noktalarla değiştirilir. -->
     <string name="listen_title">Braille alıştırması (işitsel)</string>
-    <string name="listen_intro">Söylenen karakteri dinleyin, sonra onu Braille noktalarıyla yazın. Yeniden dinlemek için yukarı, geçmek için sağa, dokunduğunuz noktaları iptal etmek için sola, oyundan çıkmak için aşağı kaydırın. Bu açıklamayı yeniden dinlemek için bir parmağınızı 6 saniye kıpırdatmadan tutun.</string>
-    <string name="listen_hint">Yukarı: yeniden dinle · sağa: geç · sola: iptal · aşağı: çık</string>
+    <string name="listen_intro">Söylenen karakteri dinleyin, sonra onu Braille noktalarıyla yazın. Yeniden dinlemek için yukarı, geçmek için sağa, cevabı ve noktalarını dinlemek için sola, oyundan çıkmak için aşağı kaydırın. Bu açıklamayı yeniden dinlemek için bir parmağınızı 6 saniye kıpırdatmadan tutun.</string>
+    <string name="listen_hint">Yukarı: yeniden dinle · sağa: geç · sola: cevap · aşağı: çık</string>
     <string name="listen_prompt">^1 yazın.</string>
     <string name="listen_wrote">^1 yazdınız.</string>
-    <string name="listen_not_character">^1 bir karakter değil.</string>
+    <string name="listen_not_character">Bu bir karakter değil.</string>
     <string name="listen_answer">^1: ^2.</string>
     <string name="listen_then">%1$s, sonra %2$s</string>
     <string name="listen_try_again">Tekrar deneyin.</string>

@@ -100,11 +100,11 @@
     <!-- The listening game: a character is spoken and written in braille. Said aloud, and shown for a sighted helper.
          ^1 and ^2 are replaced by spoken characters and dots. -->
     <string name="listen_title">Braille practice (auditory)</string>
-    <string name="listen_intro">Listen to the character, then write it with the braille dots. Swipe up to hear it again, right to skip it, left to cancel the dots you touched, down to leave the game. Hold one finger still for 6 seconds to hear this again.</string>
-    <string name="listen_hint">Swipe up: hear it again · right: skip · left: cancel · down: leave</string>
+    <string name="listen_intro">Listen to the character, then write it with the braille dots. Swipe up to hear it again, right to skip it, left to hear the answer and its dots, down to leave the game. Hold one finger still for 6 seconds to hear this again.</string>
+    <string name="listen_hint">Swipe up: hear it again · right: skip · left: answer · down: leave</string>
     <string name="listen_prompt">Write ^1.</string>
     <string name="listen_wrote">You wrote ^1.</string>
-    <string name="listen_not_character">^1 is not a character.</string>
+    <string name="listen_not_character">That is not a character.</string>
     <string name="listen_answer">^1 is ^2.</string>
     <string name="listen_then">%1$s, then %2$s</string>
     <string name="listen_try_again">Try again.</string>
