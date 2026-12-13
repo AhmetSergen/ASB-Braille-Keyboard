@@ -15,7 +15,7 @@ android {
         applicationId = "com.asb.asbkeyboard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         versionName = "2.0"
     }
 
