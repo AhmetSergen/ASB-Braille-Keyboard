@@ -7,6 +7,7 @@ import android.media.AudioAttributes
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.text.SpannableString
+import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.TtsSpan
@@ -117,6 +118,24 @@ class Speaker(private val context: Context, private val onReady: () -> Unit = {}
         }
         val first = text.firstOrNull() ?: return text
         return if (first.isUpperCase()) TextUtils.expandTemplate(strings.getText(R.string.speak_capital), spelled) else spelled
+    }
+
+    /**
+     * The template [id] with [describe] of [text] as ^1 and [rest] as ^2 and on. A name such as
+     * "Backslash" or "Capital B" keeps its capital letter when it starts the sentence and loses it
+     * inside one: "Backslash is dots 1 2 5 6", but "Write backslash." Each language puts the name
+     * where its own grammar wants it.
+     */
+    fun describeIn(@StringRes id: Int, text: String, vararg rest: CharSequence): CharSequence {
+        val template = strings.getText(id)
+        val described = describe(text)
+        val name = if (template.startsWith("^1")) described else described.withSmallFirstLetter()
+        return TextUtils.expandTemplate(template, name, *rest)
+    }
+
+    private fun CharSequence.withSmallFirstLetter(): CharSequence {
+        val first = firstOrNull()?.takeIf { it.isUpperCase() } ?: return this
+        return SpannableStringBuilder(this).replace(0, 1, first.toString().lowercase(locale))
     }
 
     private fun speak(text: CharSequence) {

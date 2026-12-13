@@ -62,7 +62,7 @@
     <string name="learn_intro">Each braille character is a cell of six dots: 1, 2, 3 down the left side and 4, 5, 6 down the right. The raised dots are filled in yellow: touch those dots on the keyboard to type the character.</string>
     <string name="learn_letters">Letters</string>
     <string name="learn_turkish_letters">Turkish letters</string>
-    <string name="learn_turkish_letters_note">Only on the Turkish keyboard.</string>
+    <string name="learn_turkish_letters_note">When the Turkish characters setting is on, in either keyboard language.</string>
     <string name="learn_indicators">Indicators</string>
     <string name="learn_indicators_note">Typed before the characters they change. Capital twice puts the whole word in capitals.</string>
     <string name="learn_indicator_capital">Capital</string>
@@ -111,9 +111,13 @@
     <!-- The listening game: a character is spoken and written in braille. Said aloud, and shown for a sighted helper.
          ^1 and ^2 are replaced by spoken characters and dots. -->
     <string name="listen_title">Braille practice (auditory)</string>
+    <!-- Not shown: the language the game speaks, as a language tag. It is the language of these strings. -->
+    <string name="listen_voice_language">en-US</string>
     <string name="listen_intro">Listen to the character, then write it with the braille dots. Swipe up to hear it again, right to skip it, left to hear the answer and its dots, down to leave the game. Hold one finger still for 6 seconds to hear this again.</string>
     <string name="listen_hint">Swipe up: hear it again · right: skip · left: answer · down: leave</string>
     <string name="listen_prompt">Write ^1.</string>
+    <string name="listen_correct">Correct.</string>
+    <string name="listen_wrong">Wrong.</string>
     <string name="listen_wrote">You wrote ^1.</string>
     <string name="listen_not_character">That is not a character.</string>
     <string name="listen_answer">^1 is ^2.</string>

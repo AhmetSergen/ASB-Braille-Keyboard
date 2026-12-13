@@ -6,7 +6,6 @@ import com.asb.asbkeyboard.braille.BrailleTables
 import com.asb.asbkeyboard.braille.Cell
 import com.asb.asbkeyboard.braille.Indicators
 import com.asb.asbkeyboard.braille.Output
-import java.util.Locale
 import kotlin.math.min
 import kotlin.random.Random
 
@@ -27,9 +26,6 @@ object Practice {
 
     /** Words of a series that are a single lowercase letter. Each of the others is a different [Kind]. */
     const val LETTER_WORDS = 6
-
-    /** Whether the phone's language is Turkish: the listening game then speaks Turkish. */
-    fun turkishByDefault(deviceLocale: Locale): Boolean = deviceLocale.language == "tr"
 
     fun table(includeTurkish: Boolean): BrailleTable =
         if (includeTurkish) BrailleTables.TURKISH else BrailleTables.ENGLISH

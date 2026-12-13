@@ -1,7 +1,6 @@
 package com.asb.asbkeyboard.learn
 
 import android.content.Context
-import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -158,7 +157,8 @@ private class ListeningSession(
     private var waiting = false
     private var started = false
 
-    // The game speaks the phone's language when it is Turkish, English otherwise, like the screens.
+    // The game speaks the language its screens are shown in, which Android picks from the phone's
+    // languages (or the app's own language, where one is set): Turkish or English.
     private val speaker = Speaker(context, onReady = {
         // Give TalkBack a moment to read the screen's title first.
         scope.launch {
@@ -166,7 +166,7 @@ private class ListeningSession(
             start()
         }
     }).apply {
-        setLanguage(if (Practice.turkishByDefault(deviceLocale())) Locale.forLanguageTag("tr-TR") else Locale.US)
+        setLanguage(Locale.forLanguageTag(context.getString(R.string.listen_voice_language)))
     }
 
     init {
@@ -350,19 +350,19 @@ private class ListeningSession(
             is Step.Correct -> {
                 haptics.play(Haptics.Kind.COMMIT)
                 refresh()
-                say(listOf(speaker.phrase(R.string.practice_correct)), thenPrompt = true)
+                say(listOf(speaker.phrase(R.string.listen_correct)), thenPrompt = true)
             }
 
             is Step.Wrong -> {
                 haptics.play(Haptics.Kind.ERROR)
                 // Only what was written, not the answer's dots: swipe left to hear those.
                 val wrote = if (step.typed != null) {
-                    speaker.template(R.string.listen_wrote, speaker.describe(step.typed))
+                    speaker.describeIn(R.string.listen_wrote, step.typed)
                 } else {
                     speaker.phrase(R.string.listen_not_character)
                 }
                 say(
-                    listOf(speaker.phrase(R.string.practice_wrong), wrote, speaker.phrase(R.string.listen_try_again)),
+                    listOf(speaker.phrase(R.string.listen_wrong), wrote, speaker.phrase(R.string.listen_try_again)),
                     thenPrompt = false,
                 )
             }
@@ -372,12 +372,12 @@ private class ListeningSession(
     /** What to write now, or the final score once the game is over. */
     private fun next(): CharSequence {
         val char = game.current ?: return speaker.phrase(R.string.listen_final, game.score, Listening.LENGTH)
-        return speaker.template(R.string.listen_prompt, speaker.describe(char.toString()))
+        return speaker.describeIn(R.string.listen_prompt, char.toString())
     }
 
     /** "b is dots 1 2", "2 is dots 3 4 5 6, then dots 1 2". */
     private fun answer(char: Char): CharSequence =
-        speaker.template(R.string.listen_answer, speaker.describe(char.toString()), cellsText(Listening.cells(table, char)))
+        speaker.describeIn(R.string.listen_answer, char.toString(), cellsText(Listening.cells(table, char)))
 
     private fun cellsText(cells: List<Cell>): String =
         cells.map { speaker.phrase(R.string.learn_dots, it.dots.joinToString(" ")) }
@@ -413,8 +413,6 @@ private class ListeningSession(
     private companion object {
         const val START_DELAY_MILLIS = 1_000L
         const val SECOND_CELL_WAIT_MILLIS = 3_000L
-
-        fun deviceLocale(): Locale = Resources.getSystem().configuration.locales[0]
     }
 }
 

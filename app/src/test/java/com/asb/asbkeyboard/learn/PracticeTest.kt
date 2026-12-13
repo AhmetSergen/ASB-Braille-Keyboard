@@ -9,7 +9,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Locale
 import kotlin.random.Random
 
 class PracticeTest {
@@ -17,16 +16,6 @@ class PracticeTest {
 
     private val english = Practice.pool(Practice.table(includeTurkish = false))
     private val turkish = Practice.pool(Practice.table(includeTurkish = true))
-    private val tr = Locale.forLanguageTag("tr-TR")
-
-    @Test
-    fun turkishLettersAreOnOnlyForTurkishPhones() {
-        assertTrue(Practice.turkishByDefault(tr))
-        assertTrue(Practice.turkishByDefault(Locale.forLanguageTag("tr")))
-        assertFalse(Practice.turkishByDefault(Locale.US))
-        assertFalse(Practice.turkishByDefault(Locale.forLanguageTag("de-DE")))
-        assertFalse(Practice.turkishByDefault(Locale.forLanguageTag("az-AZ")))
-    }
 
     @Test
     fun tableFollowsTheSwitch() {

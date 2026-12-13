@@ -56,7 +56,7 @@
     <string name="learn_intro">Her Braille karakteri altı noktalı bir hücredir: sol tarafta yukarıdan aşağıya 1, 2, 3; sağ tarafta 4, 5, 6. Kabarık noktalar sarı ile doldurulmuştur: karakteri yazmak için klavyede bu noktalara dokunun.</string>
     <string name="learn_letters">Harfler</string>
     <string name="learn_turkish_letters">Türkçe harfler</string>
-    <string name="learn_turkish_letters_note">Yalnızca Türkçe klavyede.</string>
+    <string name="learn_turkish_letters_note">Türkçe karakterler ayarı açıkken, iki klavye dilinde de.</string>
     <string name="learn_indicators">Belirteçler</string>
     <string name="learn_indicators_note">Değiştirdikleri karakterlerden önce yazılır. Büyük harf iki kez yazılırsa tüm kelime büyük harf olur.</string>
     <string name="learn_indicator_capital">Büyük harf</string>
@@ -105,9 +105,13 @@
     <!-- Dinleme oyunu: bir karakter söylenir ve Braille ile yazılır. Sesli okunur, gören bir yardımcı için de gösterilir.
          ^1 ve ^2, seslendirilen karakterler ve noktalarla değiştirilir. -->
     <string name="listen_title">Braille alıştırması (işitsel)</string>
+    <!-- Gösterilmez: oyunun konuştuğu dil, dil etiketi olarak. Bu metinlerin dilidir. -->
+    <string name="listen_voice_language">tr-TR</string>
     <string name="listen_intro">Söylenen karakteri dinleyin, sonra onu Braille noktalarıyla yazın. Yeniden dinlemek için yukarı, geçmek için sağa, cevabı ve noktalarını dinlemek için sola, oyundan çıkmak için aşağı kaydırın. Bu açıklamayı yeniden dinlemek için bir parmağınızı 6 saniye kıpırdatmadan tutun.</string>
     <string name="listen_hint">Yukarı: yeniden dinle · sağa: geç · sola: cevap · aşağı: çık</string>
     <string name="listen_prompt">^1 yazın.</string>
+    <string name="listen_correct">Doğru.</string>
+    <string name="listen_wrong">Yanlış.</string>
     <string name="listen_wrote">^1 yazdınız.</string>
     <string name="listen_not_character">Bu bir karakter değil.</string>
     <string name="listen_answer">^1: ^2.</string>
