@@ -15,6 +15,7 @@ import com.asb.asbkeyboard.braille.Caps
 import com.asb.asbkeyboard.braille.Cell
 import com.asb.asbkeyboard.braille.CellRecognizer
 import com.asb.asbkeyboard.braille.Indicators
+import com.asb.asbkeyboard.braille.ModeChange
 import com.asb.asbkeyboard.braille.OptionAction
 import com.asb.asbkeyboard.braille.Output
 import com.asb.asbkeyboard.braille.Touch
@@ -71,6 +72,9 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     /** Typed characters are never spoken in password fields (README 1.4: others could hear them). */
     private var passwordField = false
 
+    /** The options menu is being described aloud ([describeOptions]): the next touch stops it. */
+    private var describingOptions = false
+
     override fun onCreate() {
         super.onCreate()
         settingsRepository = SettingsRepository(this)
@@ -114,6 +118,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         discardCell()
+        stopDescribingOptions()
         super.onFinishInputView(finishingInput)
     }
 
@@ -124,8 +129,10 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
 
     // region Touches
 
+    /** Called for every touch: a dot, a swipe, the microphone button, or TalkBack exploring. */
     override fun onFingerDown() {
         commitJob?.cancel()
+        stopDescribingOptions()
     }
 
     override fun onDotTouched(touch: Touch) {
@@ -347,6 +354,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
                 }
                 is Output.Mode -> {
                     speaker.announce(ModeNames.of(output.change))
+                    if (output.change == ModeChange.OPTIONS_OPENED) describeOptions()
                     haptic = maxOf(haptic, Haptics.Kind.MODE)
                 }
                 is Output.Prefix -> {
@@ -394,6 +402,33 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
                 speaker.announce(if (updated.turkishLetters) R.string.speak_turkish_on else R.string.speak_turkish_off)
             OptionAction.DELAY_UP, OptionAction.DELAY_DOWN -> speaker.announce(R.string.speak_delay, updated.typingDelay)
         }
+    }
+
+    /**
+     * Says, after "Options menu on", what each dot of the menu does and what it is set to now, so
+     * the menu can be used without remembering it. Always spoken, even with speech turned off:
+     * it is how to turn speech back on. It is long, so the next touch cuts it short.
+     */
+    private fun describeOptions() {
+        fun state(on: Boolean) = speaker.phrase(if (on) R.string.speak_state_on else R.string.speak_state_off)
+        speaker.announce(
+            R.string.speak_options_help,
+            state(settings.speech),
+            state(settings.vibration),
+            state(settings.turkishLetters),
+            settings.typingDelay,
+        )
+        describingOptions = true
+    }
+
+    /**
+     * Every phrase starts with a touch, so until the next one only the description can be
+     * speaking: stopping the voice stops just that.
+     */
+    private fun stopDescribingOptions() {
+        if (!describingOptions) return
+        describingOptions = false
+        speaker.stop()
     }
 
     // endregion

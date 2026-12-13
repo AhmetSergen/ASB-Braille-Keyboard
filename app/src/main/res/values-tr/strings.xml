@@ -41,7 +41,7 @@
     <string name="settings_try">Deneyin</string>
     <string name="settings_try_hint">Buraya yazın</string>
     <string name="settings_help_title">Nasıl yazılır</string>
-    <string name="settings_help">Bir Braille karakterinin noktalarına istediğiniz sırayla dokunun: sol tarafta yukarıdan aşağıya 1, 2, 3; sağ tarafta 4, 5, 6. Dokunmayı bıraktığınızda karakter yazılır. Birden fazla noktaya aynı anda dokunabilirsiniz.\n\nYa da kaydırarak yazın: parmağınızı bir noktada bir an bekletin, sonra diğer noktaların üzerinden kaydırıp kaldırın. Beklemeden yapılan hızlı bir kaydırma ise komuttur.\n\nBoşluk için sağa, silmek için sola, giriş için yukarı, klavyeyi kapatmak için aşağı kaydırın. Bütün bir kelimeyi silmek için iki parmakla sola kaydırın. Sağ alt köşedeki mikrofon düğmesi sesle yazmayı başlatır; konuşmayı bitirdiğinizde Braille klavyesi geri gelir.\n\nBüyük harf: 6 numaralı nokta (tüm kelime için iki kez). Rakamlar: 3456. Tekrar harflere dönmek için: 56.\n\nAyarlar: altı noktanın tümü. Ardından 4 seslendirmeyi, 1 titreşimi, 3 Türkçe karakterleri açar veya kapatır; 5 veya 2 daha yavaş veya daha hızlı yazdırır. Kapatmak için yine altı noktanın tümü. Altı noktaya dokunmak zorsa, bunun yerine bir parmağınızı 6 saniye kıpırdatmadan tutun: menüyü bu da açar veya kapatır.\n\nKlavyede İngilizce ve Türkçe Braille vardır. Aralarında sistemin klavye değiştirme düğmesiyle geçiş yapın.</string>
+    <string name="settings_help">Bir Braille karakterinin noktalarına istediğiniz sırayla dokunun: sol tarafta yukarıdan aşağıya 1, 2, 3; sağ tarafta 4, 5, 6. Dokunmayı bıraktığınızda karakter yazılır. Birden fazla noktaya aynı anda dokunabilirsiniz.\n\nYa da kaydırarak yazın: parmağınızı bir noktada bir an bekletin, sonra diğer noktaların üzerinden kaydırıp kaldırın. Beklemeden yapılan hızlı bir kaydırma ise komuttur.\n\nBoşluk için sağa, silmek için sola, giriş için yukarı, klavyeyi kapatmak için aşağı kaydırın. Bütün bir kelimeyi silmek için iki parmakla sola kaydırın. Sağ alt köşedeki mikrofon düğmesi sesle yazmayı başlatır; konuşmayı bitirdiğinizde Braille klavyesi geri gelir.\n\nBüyük harf: 6 numaralı nokta (tüm kelime için iki kez). Rakamlar: 3456. Tekrar harflere dönmek için: 56.\n\nAyarlar: altı noktanın tümü. Menü ardından, klavyeye yeniden dokunana kadar her noktanın ne yaptığını söyler. 4 seslendirmeyi, 1 titreşimi, 3 Türkçe karakterleri açar veya kapatır; 5 veya 2 daha yavaş veya daha hızlı yazdırır. Kapatmak için yine altı noktanın tümü. Altı noktaya dokunmak zorsa, bunun yerine bir parmağınızı 6 saniye kıpırdatmadan tutun: menüyü bu da açar veya kapatır.\n\nKlavyede İngilizce ve Türkçe Braille vardır. Aralarında sistemin klavye değiştirme düğmesiyle geçiş yapın.</string>
 
     <!-- Braille karakterleri ekranı -->
     <string name="learn_open">Braille karakterlerini öğren</string>
@@ -117,6 +117,11 @@
     <string name="speak_letters">Harf belirteci</string>
     <string name="speak_options_on">Ayarlar menüsü açık</string>
     <string name="speak_options_off">Ayarlar menüsü kapalı</string>
+    <!-- "Ayarlar menüsü açık" sözünden sonra, klavyeye yeniden dokunulana kadar söylenir. %1$s, %2$s ve %3$s
+         speak_state_on ya da speak_state_off olur; %4$d yazma gecikmesidir. -->
+    <string name="speak_options_help">Nokta 1: titreşim, %2$s. Nokta 3: Türkçe karakterler, %3$s. Nokta 4: seslendirme, %1$s. Nokta 2: daha hızlı yaz. Nokta 5: daha yavaş yaz. Yazma gecikmesi şuan %4$d. Menüyü kapatmak için altı noktanın tümüne dokunun ya da bir parmağınızı 6 saniye kıpırdatmadan basılı tutun.</string>
+    <string name="speak_state_on">açık</string>
+    <string name="speak_state_off">kapalı</string>
     <string name="speak_speech_on">Seslendirme açık</string>
     <string name="speak_speech_off">Seslendirme kapalı</string>
     <string name="speak_vibration_on">Titreşim açık</string>

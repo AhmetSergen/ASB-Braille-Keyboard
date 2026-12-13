@@ -65,6 +65,7 @@ If no voice typing is turned on in the phone's keyboard settings, the keyboard s
 In order to enter the options screen of the keyboard, a braille sign containing all the raised points (123456) must be entered.<br>
 If that is hard, the options screen also opens when one finger is held still on the screen for 6 seconds. The dots of that touch are not typed. Holding for 6 seconds again closes it, like 123456.<br>
 When the options screen is open, the keyboard gives feedback with voice and vibration.<br>
+After "Options menu on", the keyboard says what each dot does and what it is set to now, for example "Dot 1: vibration, on", and how to close the menu. Any touch on the keyboard stops it at once. It is spoken even when voice feedback is off, since it tells how to turn it back on.<br>
 While in the options screen, sound and vibration can be turned on and off, and the writing delay can be adjusted. <br>
 Section number 4 turns voice feedback on or off (each touch switches it).<br>
 Section number 1 turns vibration on or off (each touch switches it).<br>
@@ -537,6 +538,7 @@ Telefonun klavye ayarlarında hiçbir sesle yazma özelliği açık değilse kla
 Klavyenin ayarlar ekranına giriş yapabilmek için, tüm kabartma noktalarını içeren bir braille işareti (123456) betimlenmelidir.<br>
 Bu zorsa, ayarlar ekranı bir parmak ekranda 6 saniye kıpırdatılmadan tutulduğunda da açılır. Bu dokunuşun noktaları yazılmaz. Yeniden 6 saniye tutmak, 123456 gibi, ayarlar ekranını kapatır.<br>
 Ayarlar ekranına girildiğinde klavye ses ve titreşim ile geri bildirim verir.<br>
+"Ayarlar menüsü açık" dedikten sonra klavye her noktanın ne yaptığını ve şu anki durumunu, örneğin "Nokta 1: titreşim, açık", ve menünün nasıl kapatılacağını söyler. Klavyeye herhangi bir dokunuş bunu hemen durdurur. Sesli geri bildirim kapalıyken de söylenir, çünkü onun nasıl yeniden açılacağını anlatır.<br>
 Ayarlar açık iken ses ve titreşim açılıp kapatılabilir ve yazma gecikmesi ayarlanabilir. <br>
 4 numaralı nokta sesli geri bildirimleri açar veya kapatır (her dokunuşta değiştirir).<br>
 1 numaralı nokta titreşimleri açar veya kapatır (her dokunuşta değiştirir).<br>
