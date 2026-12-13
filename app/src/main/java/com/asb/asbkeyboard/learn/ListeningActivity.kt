@@ -70,7 +70,7 @@ import java.util.Locale
 /**
  * The listening game, for blind people: a character is spoken, and the player writes it on a
  * braille surface with the same zones and swipes as the keyboard, and the same size: the whole
- * screen, or its bottom quarter when the keyboard is not full screen. It does not need the
+ * screen, or its bottom 40% when the keyboard is not full screen. It does not need the
  * keyboard to be turned on. Everything is spoken; the text is for a sighted helper. The rules are
  * in [ListeningGame].
  */

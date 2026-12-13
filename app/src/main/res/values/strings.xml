@@ -31,7 +31,7 @@
     <string name="settings_turkish_summary">ç, ğ, ı, ö, ş and ü, on the keyboard and in the practice games.</string>
     <string name="settings_mic">Microphone button</string>
     <string name="settings_full_screen">Full screen keyboard</string>
-    <string name="settings_full_screen_summary">The dots use the whole screen. Turn it off to use only the bottom quarter, so the app you type in stays visible above the keyboard.</string>
+    <string name="settings_full_screen_summary" formatted="false">The dots use the whole screen. Turn it off to use only the bottom 40%, so the app you type in stays visible above the keyboard.</string>
     <string name="settings_mic_summary">A button in a bottom corner starts voice typing. Turn it off if it gets in the way of the dot it covers. Dot 6 in the options menu also turns it on or off.</string>
     <string name="settings_mic_position">Microphone button position</string>
     <string name="settings_mic_right">Bottom right corner, over dot 6</string>

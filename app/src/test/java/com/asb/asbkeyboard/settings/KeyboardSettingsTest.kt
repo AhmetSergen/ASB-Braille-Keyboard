@@ -20,9 +20,9 @@ class KeyboardSettingsTest {
     }
 
     @Test
-    fun notFullScreenIsAQuarterOfTheScreen() {
+    fun notFullScreenIsFortyPercentOfTheScreen() {
         assertEquals(1f, KeyboardSettings(fullScreen = true).heightFraction)
-        assertEquals(0.25f, KeyboardSettings(fullScreen = false).heightFraction)
+        assertEquals(0.4f, KeyboardSettings(fullScreen = false).heightFraction)
     }
 
     @Test

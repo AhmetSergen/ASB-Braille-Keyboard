@@ -17,7 +17,7 @@ data class KeyboardSettings(
     val micButton: Boolean = true,
     /** Which bottom corner the voice typing button is in: over part of dot 6 on the right, dot 3 on the left. */
     val micPosition: MicPosition = MicPosition.RIGHT,
-    /** The keyboard covers the whole screen. Off, it takes the bottom quarter, and the app stays in view. */
+    /** The keyboard covers the whole screen. Off, it takes the bottom 40%, and the app stays in view. */
     val fullScreen: Boolean = true,
     /**
      * ç, ğ, ı, ö, ş and ü on the keyboard, whatever its language, and in the practice games.
@@ -28,10 +28,10 @@ data class KeyboardSettings(
     val typingDelayMillis: Long get() = typingDelay * 100L
 
     /** The part of the screen's height the keyboard takes. */
-    val heightFraction: Float get() = if (fullScreen) 1f else QUARTER_SCREEN
+    val heightFraction: Float get() = if (fullScreen) 1f else PART_SCREEN
 
     private companion object {
-        const val QUARTER_SCREEN = 0.25f
+        const val PART_SCREEN = 0.4f
     }
 }
 

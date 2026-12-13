@@ -237,7 +237,12 @@ class BrailleInputView(context: Context) : View(context) {
         }
     }
 
-    /** Only a full screen keyboard reaches up to the status bar; a shorter one starts below it. */
+    /**
+     * Only a full screen keyboard reaches up to the status bar; a shorter one starts below it.
+     * At the bottom the dots stop above the navigation bar, where Android draws its own buttons
+     * over the keyboard (navigation buttons, or with gestures "switch keyboard" and "hide").
+     * The keyboard's background still fills the space under them.
+     */
     private fun updatePadding() {
         if (!fitsSystemBars) {
             setPadding(0, 0, 0, 0)
@@ -256,9 +261,13 @@ class BrailleInputView(context: Context) : View(context) {
         val height = if (heightFraction >= 1f) {
             available
         } else {
-            // Rows big enough to touch even at a quarter of a landscape screen.
+            // A part of the screen's height, not of the space offered: the keyboard window takes
+            // its height from this view, then measures it again inside that window. A part of the
+            // offered space would shrink on the second pass and leave the window's bottom empty.
+            val screen = resources.displayMetrics.heightPixels
+            // Rows big enough to touch even on a short landscape screen.
             val minimum = dp(MIN_HEIGHT_DP).roundToInt() + paddingBottom
-            (available * heightFraction).roundToInt().coerceAtLeast(minimum).coerceAtMost(available)
+            (screen * heightFraction).roundToInt().coerceAtLeast(minimum).coerceAtMost(available)
         }
         setMeasuredDimension(width, height)
     }
@@ -277,7 +286,7 @@ class BrailleInputView(context: Context) : View(context) {
     /** Fits the microphone button into its corner of [grid]. */
     private fun layoutMic() {
         // 72 dp square, smaller on short screens so it never reaches the label of the dot it is
-        // on (6, or 3 on the left), but never below a 48 dp touch target: on the quarter screen
+        // on (6, or 3 on the left), but never below a 48 dp touch target: on the shorter keyboard
         // keyboard that zone is wide and low, and the ring is clear of a button that size.
         // Always well inside the zone's height.
         val rowHeight = grid.height() / 3
