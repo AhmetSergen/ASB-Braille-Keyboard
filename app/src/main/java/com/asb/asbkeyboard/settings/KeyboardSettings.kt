@@ -13,8 +13,10 @@ data class KeyboardSettings(
     val typingDelay: Int = TypingDelay.DEFAULT,
     /** Treat touches near a zone border as uncertain (see DotGeometry). Off gives plain six zones. */
     val errorTolerance: Boolean = true,
-    /** Show the voice typing button in the bottom right corner (never in password fields). */
+    /** Show the voice typing button in a bottom corner (never in password fields). */
     val micButton: Boolean = true,
+    /** Which bottom corner the voice typing button is in: over part of dot 6 on the right, dot 3 on the left. */
+    val micPosition: MicPosition = MicPosition.RIGHT,
     /** The keyboard covers the whole screen. Off, it takes the bottom quarter, and the app stays in view. */
     val fullScreen: Boolean = true,
     /**
@@ -55,6 +57,9 @@ object TypingDelay {
     fun clamp(value: Int): Int = value.coerceIn(MIN, MAX)
 }
 
+/** The bottom corner of the keyboard that the voice typing button sits in. */
+enum class MicPosition { RIGHT, LEFT }
+
 /** The settings after one action of the 123456 options menu. */
 fun KeyboardSettings.with(action: OptionAction): KeyboardSettings = when (action) {
     OptionAction.TOGGLE_SPEECH -> copy(speech = !speech)
@@ -62,4 +67,5 @@ fun KeyboardSettings.with(action: OptionAction): KeyboardSettings = when (action
     OptionAction.TOGGLE_TURKISH -> copy(turkishLetters = !turkishLetters)
     OptionAction.DELAY_UP -> copy(typingDelay = TypingDelay.clamp(typingDelay + 1))
     OptionAction.DELAY_DOWN -> copy(typingDelay = TypingDelay.clamp(typingDelay - 1))
+    OptionAction.TOGGLE_MIC -> copy(micButton = !micButton)
 }

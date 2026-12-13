@@ -122,11 +122,23 @@ class BrailleInputView(context: Context) : View(context) {
             }
         }
 
-    /** Whether the microphone button is shown in the bottom right corner, over part of dot 6. */
+    /** Whether the microphone button is shown in a bottom corner, over part of dot 6 or dot 3. */
     var micVisible = true
         set(value) {
             if (field != value) {
                 field = value
+                updateDescription()
+                invalidate()
+            }
+        }
+
+    /** The microphone button is in the bottom left corner, over part of dot 3, instead of the right. */
+    var micOnLeft = false
+        set(value) {
+            if (field != value) {
+                field = value
+                layoutMic()
+                updateDescription()
                 invalidate()
             }
         }
@@ -168,8 +180,8 @@ class BrailleInputView(context: Context) : View(context) {
     private val zone = RectF()
 
     /**
-     * The microphone button: a box fitted into the bottom right corner of the grid, against its
-     * right and bottom edges. Only its top and left sides are drawn, with a rounded corner.
+     * The microphone button: a box fitted into a bottom corner of the grid, against its side and
+     * bottom edges. Only its top and inner side are drawn, with a rounded corner between them.
      */
     private val micRect = RectF()
     private val micArc = RectF()
@@ -204,13 +216,24 @@ class BrailleInputView(context: Context) : View(context) {
     }
 
     init {
-        contentDescription = context.getString(R.string.keyboard_description)
+        updateDescription()
         setBackgroundColor(backgroundColor)
         // Keep the zones out from under the status bar, navigation bar and display cutout.
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             updatePadding()
             insets
+        }
+    }
+
+    /** What TalkBack says for the keyboard, with where the microphone button is, if it is shown. */
+    private fun updateDescription() {
+        val keyboard = context.getString(R.string.keyboard_description)
+        contentDescription = if (micVisible) {
+            val mic = context.getString(if (micOnLeft) R.string.keyboard_description_mic_left else R.string.keyboard_description_mic_right)
+            "$keyboard $mic"
+        } else {
+            keyboard
         }
     }
 
@@ -248,30 +271,50 @@ class BrailleInputView(context: Context) : View(context) {
             (width - paddingRight).toFloat(),
             (height - paddingBottom).toFloat(),
         )
-        // 72 dp square, smaller on short screens so it never reaches dot 6's label, but never below
-        // a 48 dp touch target: on the quarter screen keyboard dot 6's zone is wide and low, and the
-        // ring is clear of a button that size. Always well inside the zone's height.
+        layoutMic()
+    }
+
+    /** Fits the microphone button into its corner of [grid]. */
+    private fun layoutMic() {
+        // 72 dp square, smaller on short screens so it never reaches the label of the dot it is
+        // on (6, or 3 on the left), but never below a 48 dp touch target: on the quarter screen
+        // keyboard that zone is wide and low, and the ring is clear of a button that size.
+        // Always well inside the zone's height.
         val rowHeight = grid.height() / 3
         val side = min(dp(72f), min(grid.width() / 2, rowHeight) * 0.36f)
             .coerceAtLeast(dp(48f))
             .coerceAtMost(rowHeight * 0.8f)
-        micRect.set(grid.right - side, grid.bottom - side, grid.right, grid.bottom)
         val corner = side * 0.3f
-        micArc.set(micRect.left, micRect.top, micRect.left + 2 * corner, micRect.top + 2 * corner)
-        // The frame runs up the left side, round the corner and along the top.
         micFrame.reset()
-        micFrame.moveTo(micRect.left, micRect.bottom)
-        micFrame.lineTo(micRect.left, micRect.top + corner)
-        micFrame.arcTo(micArc, 180f, 90f)
-        micFrame.lineTo(micRect.right, micRect.top)
-        micFill.set(micFrame)
-        micFill.lineTo(micRect.right, micRect.bottom)
+        if (micOnLeft) {
+            micRect.set(grid.left, grid.bottom - side, grid.left + side, grid.bottom)
+            micArc.set(micRect.right - 2 * corner, micRect.top, micRect.right, micRect.top + 2 * corner)
+            // The frame runs up the right side, round the corner and along the top.
+            micFrame.moveTo(micRect.right, micRect.bottom)
+            micFrame.lineTo(micRect.right, micRect.top + corner)
+            micFrame.arcTo(micArc, 0f, -90f)
+            micFrame.lineTo(micRect.left, micRect.top)
+            micFill.set(micFrame)
+            micFill.lineTo(micRect.left, micRect.bottom)
+        } else {
+            micRect.set(grid.right - side, grid.bottom - side, grid.right, grid.bottom)
+            micArc.set(micRect.left, micRect.top, micRect.left + 2 * corner, micRect.top + 2 * corner)
+            // The frame runs up the left side, round the corner and along the top.
+            micFrame.moveTo(micRect.left, micRect.bottom)
+            micFrame.lineTo(micRect.left, micRect.top + corner)
+            micFrame.arcTo(micArc, 180f, 90f)
+            micFrame.lineTo(micRect.right, micRect.top)
+            micFill.set(micFrame)
+            micFill.lineTo(micRect.right, micRect.bottom)
+        }
         micFill.close()
     }
 
-    /** The button reaches into the corner, and a little past its frame. */
-    private fun isOnMic(x: Float, y: Float): Boolean =
-        micVisible && x >= micRect.left - dp(6f) && y >= micRect.top - dp(6f)
+    /** The button reaches into its corner, and a little past its frame. */
+    private fun isOnMic(x: Float, y: Float): Boolean {
+        if (!micVisible || y < micRect.top - dp(6f)) return false
+        return if (micOnLeft) x <= micRect.right + dp(6f) else x >= micRect.left - dp(6f)
+    }
 
     @SuppressLint("ClickableViewAccessibility") // Taps are braille dots, not clicks; TalkBack is handled in onHoverEvent.
     override fun onTouchEvent(event: MotionEvent): Boolean {

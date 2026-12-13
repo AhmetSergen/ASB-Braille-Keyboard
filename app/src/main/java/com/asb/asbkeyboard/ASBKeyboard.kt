@@ -25,6 +25,7 @@ import com.asb.asbkeyboard.feedback.Speaker
 import com.asb.asbkeyboard.input.BrailleInputView
 import com.asb.asbkeyboard.input.BrailleInputView.Swipe
 import com.asb.asbkeyboard.settings.KeyboardSettings
+import com.asb.asbkeyboard.settings.MicPosition
 import com.asb.asbkeyboard.settings.SettingsRepository
 import com.asb.asbkeyboard.settings.SpeechRate
 import com.asb.asbkeyboard.settings.with
@@ -390,6 +391,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
                     vibration = updated.vibration,
                     typingDelay = updated.typingDelay,
                     turkishLetters = updated.turkishLetters,
+                    micButton = updated.micButton,
                 )
             }
         }
@@ -401,6 +403,8 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
             OptionAction.TOGGLE_TURKISH ->
                 speaker.announce(if (updated.turkishLetters) R.string.speak_turkish_on else R.string.speak_turkish_off)
             OptionAction.DELAY_UP, OptionAction.DELAY_DOWN -> speaker.announce(R.string.speak_delay, updated.typingDelay)
+            OptionAction.TOGGLE_MIC ->
+                speaker.announce(if (updated.micButton) R.string.speak_mic_on else R.string.speak_mic_off)
         }
     }
 
@@ -417,6 +421,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
             state(settings.vibration),
             state(settings.turkishLetters),
             settings.typingDelay,
+            state(settings.micButton),
         )
         describingOptions = true
     }
@@ -447,6 +452,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
 
     /** No voice typing in password fields: the password would be said out loud. */
     private fun updateMic() {
+        inputView?.micOnLeft = settings.micPosition == MicPosition.LEFT
         inputView?.micVisible = settings.micButton && !passwordField
     }
 

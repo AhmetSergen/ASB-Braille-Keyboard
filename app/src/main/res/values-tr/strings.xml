@@ -1,6 +1,9 @@
 <resources>
     <!-- Klavye görünümü -->
-    <string name="keyboard_description">Braille klavyesi. Bir Braille karakterinin noktalarına dokunun, sol üst 1 numaralı noktadır. Boşluk için sağa, silmek için sola, giriş için yukarı, kapatmak için aşağı kaydırın. Sağ alt köşedeki düğme sesle yazmayı başlatır.</string>
+    <string name="keyboard_description">Braille klavyesi. Bir Braille karakterinin noktalarına dokunun, sol üst 1 numaralı noktadır. Boşluk için sağa, silmek için sola, giriş için yukarı, kapatmak için aşağı kaydırın.</string>
+    <!-- Mikrofon düğmesi gösterildiğinde keyboard_description sonuna eklenir. -->
+    <string name="keyboard_description_mic_right">Sağ alt köşedeki düğme sesle yazmayı başlatır.</string>
+    <string name="keyboard_description_mic_left">Sol alt köşedeki düğme sesle yazmayı başlatır.</string>
     <string name="status_options">Ayarlar</string>
 
     <!-- Ayarlar ekranı -->
@@ -23,7 +26,10 @@
     <string name="settings_mic">Mikrofon düğmesi</string>
     <string name="settings_full_screen">Tam ekran klavye</string>
     <string name="settings_full_screen_summary">Noktalar tüm ekranı kullanır. Kapatırsanız klavye yalnızca ekranın alt çeyreğini kaplar ve yazdığınız uygulama klavyenin üstünde görünür kalır.</string>
-    <string name="settings_mic_summary">Sağ alt köşedeki düğme sesle yazmayı başlatır. 6 numaralı noktaya engel oluyorsa kapatın.</string>
+    <string name="settings_mic_summary">Alt köşedeki düğme sesle yazmayı başlatır. Üzerinde durduğu noktaya engel oluyorsa kapatın; ayarlar menüsünde 6 numaralı nokta da açıp kapatır.</string>
+    <string name="settings_mic_position">Mikrofon düğmesinin yeri</string>
+    <string name="settings_mic_right">Sağ alt köşe, 6 numaralı noktanın üzerinde</string>
+    <string name="settings_mic_left">Sol alt köşe, 3 numaralı noktanın üzerinde</string>
     <string name="settings_speech_rate">Klavye seslendirme hızı</string>
     <string name="settings_speech_rate_summary">Klavyenin ve işitsel oyunun, telefonun sesine göre ne kadar hızlı konuşacağı. TalkBack\'in kendi hızı Android ayarlarından değiştirilir.</string>
     <string name="settings_speech_rate_value">%%%1$d</string>
@@ -41,7 +47,7 @@
     <string name="settings_try">Deneyin</string>
     <string name="settings_try_hint">Buraya yazın</string>
     <string name="settings_help_title">Nasıl yazılır</string>
-    <string name="settings_help">Bir Braille karakterinin noktalarına istediğiniz sırayla dokunun: sol tarafta yukarıdan aşağıya 1, 2, 3; sağ tarafta 4, 5, 6. Dokunmayı bıraktığınızda karakter yazılır. Birden fazla noktaya aynı anda dokunabilirsiniz.\n\nYa da kaydırarak yazın: parmağınızı bir noktada bir an bekletin, sonra diğer noktaların üzerinden kaydırıp kaldırın. Beklemeden yapılan hızlı bir kaydırma ise komuttur.\n\nBoşluk için sağa, silmek için sola, giriş için yukarı, klavyeyi kapatmak için aşağı kaydırın. Bütün bir kelimeyi silmek için iki parmakla sola kaydırın. Sağ alt köşedeki mikrofon düğmesi sesle yazmayı başlatır; konuşmayı bitirdiğinizde Braille klavyesi geri gelir.\n\nBüyük harf: 6 numaralı nokta (tüm kelime için iki kez). Rakamlar: 3456. Tekrar harflere dönmek için: 56.\n\nAyarlar: altı noktanın tümü. Menü ardından, klavyeye yeniden dokunana kadar her noktanın ne yaptığını söyler. 4 seslendirmeyi, 1 titreşimi, 3 Türkçe karakterleri açar veya kapatır; 5 veya 2 daha yavaş veya daha hızlı yazdırır. Kapatmak için yine altı noktanın tümü. Altı noktaya dokunmak zorsa, bunun yerine bir parmağınızı 6 saniye kıpırdatmadan tutun: menüyü bu da açar veya kapatır.\n\nKlavyede İngilizce ve Türkçe Braille vardır. Aralarında sistemin klavye değiştirme düğmesiyle geçiş yapın.</string>
+    <string name="settings_help">Bir Braille karakterinin noktalarına istediğiniz sırayla dokunun: sol tarafta yukarıdan aşağıya 1, 2, 3; sağ tarafta 4, 5, 6. Dokunmayı bıraktığınızda karakter yazılır. Birden fazla noktaya aynı anda dokunabilirsiniz.\n\nYa da kaydırarak yazın: parmağınızı bir noktada bir an bekletin, sonra diğer noktaların üzerinden kaydırıp kaldırın. Beklemeden yapılan hızlı bir kaydırma ise komuttur.\n\nBoşluk için sağa, silmek için sola, giriş için yukarı, klavyeyi kapatmak için aşağı kaydırın. Bütün bir kelimeyi silmek için iki parmakla sola kaydırın. Alt köşedeki mikrofon düğmesi sesle yazmayı başlatır; konuşmayı bitirdiğinizde Braille klavyesi geri gelir.\n\nBüyük harf: 6 numaralı nokta (tüm kelime için iki kez). Rakamlar: 3456. Tekrar harflere dönmek için: 56.\n\nAyarlar: altı noktanın tümü. Menü ardından, klavyeye yeniden dokunana kadar her noktanın ne yaptığını söyler. 4 seslendirmeyi, 1 titreşimi, 3 Türkçe karakterleri açar veya kapatır; 5 veya 2 daha yavaş veya daha hızlı yazdırır; 6 mikrofon düğmesini gösterir veya gizler. Kapatmak için yine altı noktanın tümü. Altı noktaya dokunmak zorsa, bunun yerine bir parmağınızı 6 saniye kıpırdatmadan tutun: menüyü bu da açar veya kapatır.\n\nKlavyede İngilizce ve Türkçe Braille vardır. Aralarında sistemin klavye değiştirme düğmesiyle geçiş yapın.</string>
 
     <!-- Braille karakterleri ekranı -->
     <string name="learn_open">Braille karakterlerini öğren</string>
@@ -117,9 +123,9 @@
     <string name="speak_letters">Harf belirteci</string>
     <string name="speak_options_on">Ayarlar menüsü açık</string>
     <string name="speak_options_off">Ayarlar menüsü kapalı</string>
-    <!-- "Ayarlar menüsü açık" sözünden sonra, klavyeye yeniden dokunulana kadar söylenir. %1$s, %2$s ve %3$s
+    <!-- "Ayarlar menüsü açık" sözünden sonra, klavyeye yeniden dokunulana kadar söylenir. %1$s, %2$s, %3$s ve %5$s
          speak_state_on ya da speak_state_off olur; %4$d yazma gecikmesidir. -->
-    <string name="speak_options_help">Nokta 1: titreşim, %2$s. Nokta 3: Türkçe karakterler, %3$s. Nokta 4: seslendirme, %1$s. Nokta 2: daha hızlı yaz. Nokta 5: daha yavaş yaz. Yazma gecikmesi şuan %4$d. Menüyü kapatmak için altı noktanın tümüne dokunun ya da bir parmağınızı 6 saniye kıpırdatmadan basılı tutun.</string>
+    <string name="speak_options_help">Nokta 1: titreşim, %2$s. Nokta 3: Türkçe karakterler, %3$s. Nokta 4: seslendirme, %1$s. Nokta 2: daha hızlı yaz. Nokta 5: daha yavaş yaz. Yazma gecikmesi şuan %4$d. Nokta 6: mikrofon düğmesi, %5$s. Menüyü kapatmak için altı noktanın tümüne dokunun ya da bir parmağınızı 6 saniye kıpırdatmadan basılı tutun.</string>
     <string name="speak_state_on">açık</string>
     <string name="speak_state_off">kapalı</string>
     <string name="speak_speech_on">Seslendirme açık</string>
@@ -128,6 +134,8 @@
     <string name="speak_vibration_off">Titreşim kapalı</string>
     <string name="speak_turkish_on">Türkçe karakterler açık</string>
     <string name="speak_turkish_off">Türkçe karakterler kapalı</string>
+    <string name="speak_mic_on">Mikrofon düğmesi açık</string>
+    <string name="speak_mic_off">Mikrofon düğmesi kapalı</string>
     <string name="speak_delay">Yazma gecikmesi %1$d</string>
     <string name="speak_unknown">Bilinmeyen işaret</string>
     <string name="speak_cancelled">İptal edildi</string>

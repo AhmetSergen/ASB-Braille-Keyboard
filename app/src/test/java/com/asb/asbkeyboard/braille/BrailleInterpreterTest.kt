@@ -167,9 +167,9 @@ class BrailleInterpreterTest {
             listOf(
                 Option(OptionAction.TOGGLE_SPEECH), Option(OptionAction.TOGGLE_VIBRATION),
                 Option(OptionAction.DELAY_UP), Option(OptionAction.DELAY_DOWN),
-                Option(OptionAction.TOGGLE_TURKISH),
-                // Dot 6 is not used; neither is any other cell.
-                Unknown, Unknown,
+                Option(OptionAction.TOGGLE_TURKISH), Option(OptionAction.TOGGLE_MIC),
+                // No other cell is used.
+                Unknown,
             ),
             turkish.type("4", "1", "5", "2", "3", "6", "12"),
         )

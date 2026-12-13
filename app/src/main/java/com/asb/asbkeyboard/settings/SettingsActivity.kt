@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -242,6 +245,15 @@ private fun SettingsScreen(
                 checked = settings.micButton,
                 onCheckedChange = { on -> onChange { it.copy(micButton = on) } },
             )
+            RadioGroup(
+                title = stringResource(R.string.settings_mic_position),
+                options = listOf(
+                    MicPosition.RIGHT to stringResource(R.string.settings_mic_right),
+                    MicPosition.LEFT to stringResource(R.string.settings_mic_left),
+                ),
+                selected = settings.micPosition,
+                onSelect = { position -> onChange { it.copy(micPosition = position) } },
+            )
             SwitchRow(
                 title = stringResource(R.string.settings_full_screen),
                 summary = stringResource(R.string.settings_full_screen_summary),
@@ -336,6 +348,27 @@ private fun SwitchRow(title: String, summary: String?, checked: Boolean, onCheck
             }
         }
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** A setting chosen from a few [options], one radio button each. TalkBack reads them as one group. */
+@Composable
+private fun <T> RadioGroup(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+    Column(Modifier.selectableGroup()) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        for ((value, label) in options) {
+            // The whole row is the radio button, so it is a large touch target and one TalkBack item.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectable(selected = value == selected, role = Role.RadioButton, onClick = { onSelect(value) })
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = value == selected, onClick = null)
+                Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
+            }
+        }
     }
 }
 

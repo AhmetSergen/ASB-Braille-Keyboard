@@ -55,9 +55,10 @@ Keyboard gives feedback with voice and vibration with each command.<br>
 
 ### Voice typing
 
-The microphone button in the bottom right corner starts the phone's voice typing (for example Google voice typing), as on other keyboards. When you stop speaking, the phone switches back to the braille keyboard.<br>
+The microphone button in a bottom corner starts the phone's voice typing (for example Google voice typing), as on other keyboards. When you stop speaking, the phone switches back to the braille keyboard.<br>
 Only a tap that stays on the button counts: a swipe that starts there is still a swipe, and the button does nothing as part of a touch with several fingers.<br>
 The button is hidden in password fields, so a password is never said out loud. It can be turned off with the "Microphone button" switch on the setup screen.<br>
+The setup screen also chooses its corner: bottom right, over part of dot 6 (the default), or bottom left, over part of dot 3.<br>
 If no voice typing is turned on in the phone's keyboard settings, the keyboard says "Voice typing is not turned on".<br>
 
 ### Options
@@ -72,7 +73,8 @@ Section number 1 turns vibration on or off (each touch switches it).<br>
 Section number 3 turns the Turkish characters on or off (each touch switches it).<br>
 Section number 2 reduces writing delay (to portrayal faster).<br>
 Section number 5 increases the writing delay (to portrayal slowly).<br>
-The keyboard says the new state, for example "Vibration off". Section 6 is not used in the options screen.<br>
+Section number 6 shows or hides the microphone button (each touch switches it). When the button is in the bottom right corner, touch dot 6 outside the button itself: a tap on the button starts voice typing.<br>
+The keyboard says the new state, for example "Vibration off".<br>
 In order to exit the options screen of the keyboard, a braille sign containing all the raised points (123456) must be entered.<br>
 When the options screen is closed, the keyboard gives feedback with voice and vibration.<br>
 The options are saved and kept when the phone restarts. They can also be changed on the setup screen, where "Reset to defaults" puts every setting back as it was when the keyboard was installed.<br>
@@ -528,9 +530,10 @@ Her bir komut ile klavye ses ve titreşim ile geri bildirim verir.<br>
 
 ### Sesle yazma
 
-Sağ alt köşedeki mikrofon düğmesi, diğer klavyelerde olduğu gibi telefonun sesle yazma özelliğini (örneğin Google sesle yazma) başlatır. Konuşmayı bitirdiğinizde telefon Braille klavyesine geri döner.<br>
+Alt köşedeki mikrofon düğmesi, diğer klavyelerde olduğu gibi telefonun sesle yazma özelliğini (örneğin Google sesle yazma) başlatır. Konuşmayı bitirdiğinizde telefon Braille klavyesine geri döner.<br>
 Yalnızca düğmenin üzerinde kalan bir dokunuş sayılır: oradan başlayan bir kaydırma yine kaydırmadır ve birden fazla parmakla yapılan dokunuşlarda düğme çalışmaz.<br>
 Düğme şifre alanlarında gizlenir; böylece şifre asla yüksek sesle söylenmez. Kurulum ekranındaki "Mikrofon düğmesi" anahtarıyla kapatılabilir.<br>
+Düğmenin köşesi de kurulum ekranından seçilir: sağ alt köşe, 6 numaralı noktanın bir kısmının üzerinde (varsayılan), ya da sol alt köşe, 3 numaralı noktanın bir kısmının üzerinde.<br>
 Telefonun klavye ayarlarında hiçbir sesle yazma özelliği açık değilse klavye "Sesle yazma açık değil" der.<br>
 
 ### Ayarlar
@@ -545,7 +548,8 @@ Ayarlar açık iken ses ve titreşim açılıp kapatılabilir ve yazma gecikmesi
 3 numaralı nokta Türkçe karakterleri açar veya kapatır (her dokunuşta değiştirir).<br>
 2 numaralı nokta yazma gecikmesini azaltır (betimlenen karakter daha hızlı girilir).<br>
 5 numaralı nokta yazma gecikmesini arttırır (betimlenen karakter daha yavaş girilir).<br>
-Klavye yeni durumu söyler, örneğin "Titreşim kapalı". 6 numaralı nokta ayarlar ekranında kullanılmaz.<br>
+6 numaralı nokta mikrofon düğmesini gösterir veya gizler (her dokunuşta değiştirir). Düğme sağ alt köşedeyse 6 numaralı noktaya düğmenin dışından dokunun: düğmenin kendisine dokunmak sesle yazmayı başlatır.<br>
+Klavye yeni durumu söyler, örneğin "Titreşim kapalı".<br>
 Klavyenin ayarlar ekranından çıkış yapabilmek için, tüm kabartma noktalarını içeren bir braille işareti (123456) betimlenmelidir.<br>
 Ayarlar ekranından çıkıldığında klavye ses ve titreşim ile geri bildirim verir.<br>
 Ayarlar kaydedilir ve telefon yeniden başlatıldığında da korunur. Kurulum ekranından da değiştirilebilir; oradaki "Varsayılanlara sıfırla" düğmesi tüm ayarları klavye ilk kurulduğundaki haline döndürür.<br>

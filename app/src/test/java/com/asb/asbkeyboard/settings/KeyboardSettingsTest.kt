@@ -14,6 +14,7 @@ class KeyboardSettingsTest {
         assertTrue(settings.vibration)
         assertEquals(1000L, settings.typingDelayMillis)
         assertTrue(settings.micButton)
+        assertEquals(MicPosition.RIGHT, settings.micPosition)
         assertTrue(settings.fullScreen)
         assertEquals(1f, settings.heightFraction)
     }
@@ -36,6 +37,12 @@ class KeyboardSettingsTest {
         assertFalse(noVibration.vibration)
         assertTrue(noVibration.speech)
         assertTrue(noVibration.with(OptionAction.TOGGLE_VIBRATION).vibration)
+
+        val noMic = settings.with(OptionAction.TOGGLE_MIC)
+        assertFalse(noMic.micButton)
+        assertTrue(noMic.speech)
+        assertTrue(noMic.vibration)
+        assertTrue(noMic.with(OptionAction.TOGGLE_MIC).micButton)
     }
 
     @Test

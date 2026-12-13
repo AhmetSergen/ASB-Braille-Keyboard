@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -33,6 +34,7 @@ class SettingsRepository(context: Context) {
             preferences[TYPING_DELAY] = TypingDelay.clamp(updated.typingDelay)
             preferences[ERROR_TOLERANCE] = updated.errorTolerance
             preferences[MIC_BUTTON] = updated.micButton
+            preferences[MIC_POSITION] = updated.micPosition.name
             preferences[FULL_SCREEN] = updated.fullScreen
             preferences[TURKISH_LETTERS] = updated.turkishLetters
         }
@@ -47,6 +49,7 @@ class SettingsRepository(context: Context) {
             typingDelay = TypingDelay.clamp(this[TYPING_DELAY] ?: defaults.typingDelay),
             errorTolerance = this[ERROR_TOLERANCE] ?: defaults.errorTolerance,
             micButton = this[MIC_BUTTON] ?: defaults.micButton,
+            micPosition = MicPosition.entries.firstOrNull { it.name == this[MIC_POSITION] } ?: defaults.micPosition,
             fullScreen = this[FULL_SCREEN] ?: defaults.fullScreen,
             turkishLetters = this[TURKISH_LETTERS] ?: defaults.turkishLetters,
         )
@@ -59,6 +62,7 @@ class SettingsRepository(context: Context) {
         val TYPING_DELAY = intPreferencesKey("typing_delay")
         val ERROR_TOLERANCE = booleanPreferencesKey("error_tolerance")
         val MIC_BUTTON = booleanPreferencesKey("mic_button")
+        val MIC_POSITION = stringPreferencesKey("mic_position")
         val FULL_SCREEN = booleanPreferencesKey("full_screen")
         val TURKISH_LETTERS = booleanPreferencesKey("turkish_letters")
     }
