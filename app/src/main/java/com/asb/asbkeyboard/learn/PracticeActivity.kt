@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -44,6 +46,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -124,37 +127,58 @@ private fun PracticeScreen(onBack: () -> Unit) {
     val table = Practice.table(includeTurkish)
     val pool = remember(table) { Practice.pool(table) }
     Scaffold { padding ->
-        // The whole game fits on the screen without scrolling: the dots and cells take the room
-        // that is left. The keyboard pushes the screen up, so the answer field stays in view.
-        Column(
-            modifier = Modifier
+        BoxWithConstraints(
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .consumeWindowInsets(padding)
-                .imePadding(),
+                .consumeWindowInsets(padding),
         ) {
-            TitleBar(stringResource(R.string.practice_title), onBack)
+            // On a tall screen the whole game fits without scrolling: the dots and cells take the
+            // room that is left. A short one, such as a phone on its side, has no room for that:
+            // there the game scrolls, and the cells and dots keep a size of their own. Measured
+            // without the keyboard, so opening it does not change the layout.
+            val compact = maxHeight < COMPACT_HEIGHT
+            val scroll = rememberScrollState()
+            // The keyboard pushes the screen up, so the answer field stays in view.
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .imePadding(),
             ) {
-                // While an answer is typed, the keyboard leaves little room: the cells matter then, not these.
-                if (!keyboardOpen()) {
-                    ModeChooser(mode, onModeChange = { mode = it })
-                }
-                // Another mode, or the Turkish characters setting changed, starts a new game.
-                key(mode, includeTurkish) {
-                    when (mode) {
-                        Mode.LETTER -> LetterGame(table)
-                        Mode.BRAILLE -> BrailleGame(pool)
+                TitleBar(stringResource(R.string.practice_title), onBack)
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp)
+                        .then(if (compact) Modifier.scrollBar(scroll).verticalScroll(scroll) else Modifier)
+                        .padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    // While an answer is typed, the keyboard leaves little room: the cells matter then, not these.
+                    if (!keyboardOpen()) {
+                        ModeChooser(mode, onModeChange = { mode = it })
+                    }
+                    // Another mode, or the Turkish characters setting changed, starts a new game.
+                    key(mode, includeTurkish) {
+                        when (mode) {
+                            Mode.LETTER -> LetterGame(table, compact)
+                            Mode.BRAILLE -> BrailleGame(pool, compact)
+                        }
                     }
                 }
             }
         }
     }
 }
+
+/**
+ * Below this height, without the keyboard, the game does not fit on the screen and scrolls
+ * instead. Every phone is taller than this upright, and shorter on its side.
+ */
+private val COMPACT_HEIGHT = 560.dp
+
+/** The height of the dots in a game that scrolls: three rows of 64 dp dots and the gaps between them. */
+private val COMPACT_DOTS = 216.dp
 
 @Composable
 private fun ModeChooser(mode: Mode, onModeChange: (Mode) -> Unit) {
@@ -212,9 +236,9 @@ private fun newQuestions(pool: Map<Char, Cell>): String = Practice.questions(poo
 
 private fun newSeries(table: BrailleTable): String = Practice.encode(Practice.series(table))
 
-/** Guess the letter: a series of braille words, typed in one field. */
+/** Guess the letter: a series of braille words, typed in one field. [compact]: the screen scrolls. */
 @Composable
-private fun ColumnScope.LetterGame(table: BrailleTable) {
+private fun ColumnScope.LetterGame(table: BrailleTable, compact: Boolean) {
     val keyboard = LocalSoftwareKeyboardController.current
     // Kept as text so it survives rotation.
     var series by rememberSaveable { mutableStateOf(newSeries(table)) }
@@ -238,14 +262,19 @@ private fun ColumnScope.LetterGame(table: BrailleTable) {
         )
     }
     // The words take the room that is left. When they do not all fit, as with the results under
-    // them or while the system keyboard is open, they scroll inside their own area.
+    // them or while the system keyboard is open, they scroll inside their own area. On a screen
+    // that scrolls as a whole, they take the room they need.
     val scroll = rememberScrollState()
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .weight(1f)
-            .scrollBar(scroll)
-            .verticalScroll(scroll),
+        modifier = if (compact) {
+            Modifier.fillMaxWidth()
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .scrollBar(scroll)
+                .verticalScroll(scroll)
+        },
     ) {
         // Braille is written left to right in every language, so the series is never mirrored.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -363,9 +392,9 @@ private fun SeriesWord(number: Int, word: Practice.Word, typed: String, checked:
     }
 }
 
-/** Guess the braille: one character at a time, answered by filling in the dots of a cell. */
+/** Guess the braille: one character at a time, answered by filling in the dots of a cell. [compact]: the screen scrolls. */
 @Composable
-private fun ColumnScope.BrailleGame(pool: Map<Char, Cell>) {
+private fun ColumnScope.BrailleGame(pool: Map<Char, Cell>, compact: Boolean) {
     val resources = LocalResources.current
     val colors = MaterialTheme.colorScheme
     var questions by rememberSaveable { mutableStateOf(newQuestions(pool)) }
@@ -378,6 +407,13 @@ private fun ColumnScope.BrailleGame(pool: Map<Char, Cell>) {
     val answer = char?.let(pool::getValue)
     val filled = Cell(mask)
     val correct = filled == answer
+    // On a screen that scrolls, Next is pressed with the screen scrolled down to it: bring the next
+    // character and its dots back into view. Not the question the screen opens on.
+    val questionInView = remember { BringIntoViewRequester() }
+    val opened = remember { questions to index }
+    LaunchedEffect(questions, index) {
+        if (compact && char != null && (questions to index) != opened) questionInView.bringIntoView()
+    }
 
     if (char != null) {
         Row(
@@ -390,11 +426,13 @@ private fun ColumnScope.BrailleGame(pool: Map<Char, Cell>) {
             Text(stringResource(R.string.practice_score, score), style = MaterialTheme.typography.titleMedium)
         }
         Text(stringResource(R.string.practice_braille_intro), style = MaterialTheme.typography.bodyLarge)
-        // The character beside its cell, as in the chart. The dots get all the height that is left.
+        // The character beside its cell, as in the chart. The dots get all the height that is left,
+        // or a height of their own on a screen that scrolls.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .then(if (compact) Modifier.height(COMPACT_DOTS) else Modifier.weight(1f))
+                .bringIntoViewRequester(questionInView),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TargetCharacter(char, Modifier.weight(1f))
@@ -407,7 +445,7 @@ private fun ColumnScope.BrailleGame(pool: Map<Char, Cell>) {
                     .fillMaxHeight(),
             )
         }
-    } else {
+    } else if (!compact) {
         Spacer(Modifier.weight(1f))
     }
 
