@@ -40,6 +40,9 @@ import kotlin.math.roundToInt
  *   second lifts. Any other finger that slides during a several-finger touch counts for nothing.
  * - A finger that rests for the touch-and-hold time traces instead: its zone counts at once, and
  *   so does every zone it slides into afterwards, each once. A quick slide stays a swipe command.
+ * - A single finger that swipes in one of [repeatingSwipes] and then rests at the end of the swipe
+ *   for the touch-and-hold time repeats it, like a held key: it is reported as a repeat then, and
+ *   again every [REPEAT_INTERVAL_MILLIS] until the finger lifts or slides back. Lifting adds no swipe.
  * - A finger that rests without moving for [LONG_HOLD_MILLIS] is the options shortcut instead.
  *   It ends the whole touch: nothing else the fingers do counts until they all lift.
  * - With TalkBack's explore-by-touch on, the screen reader turns touches into hover events.
@@ -58,7 +61,15 @@ class BrailleInputView(context: Context) : View(context) {
         /** The last finger lifted. */
         fun onAllFingersUp()
 
+        /** A finger swiped in [direction] and lifted. A held swipe in [repeatingSwipes] repeats instead. */
         fun onSwipe(direction: Swipe)
+
+        /**
+         * A swipe in [repeatingSwipes] is held at its end: called when the finger comes to rest
+         * there, and again every [REPEAT_INTERVAL_MILLIS] until it lifts or slides back. Then
+         * [onSwipe] is not called for it.
+         */
+        fun onSwipeRepeat(direction: Swipe)
 
         /** Two fingers swiped together in [direction]. */
         fun onTwoFingerSwipe(direction: Swipe)
@@ -75,6 +86,9 @@ class BrailleInputView(context: Context) : View(context) {
     var listener: Listener? = null
 
     var errorTolerance = true
+
+    /** Swipes that repeat while the finger is held at their end, like a held key. None unless set. */
+    var repeatingSwipes: Set<Swipe> = emptySet()
 
     /** Dots of the character being typed, drawn as filled circles. */
     var raisedDots: Cell = Cell.EMPTY
@@ -161,6 +175,18 @@ class BrailleInputView(context: Context) : View(context) {
         var spent = false
         var hold: Runnable? = null
         var longHold: Runnable? = null
+
+        /** Waiting to repeat its swipe, or repeating it: see [repeatingSwipes]. */
+        var repeat: Runnable? = null
+
+        /** Where it was when the wait to repeat began, to tell a finger at rest from one still sliding. */
+        val rest = PointF()
+
+        /** Its swipe has repeated since it last came to rest at the end of it. */
+        var repeating = false
+
+        /** Its swipe was reported while it was held, so lifting it reports nothing more. */
+        var repeated = false
     }
 
     /** The fingers currently on the screen, by pointer id. */
@@ -356,6 +382,9 @@ class BrailleInputView(context: Context) : View(context) {
                 if (!multiFingerGesture) {
                     gestureFingers = 0
                     gestureSwipes.clear()
+                } else {
+                    // Another finger stops a held swipe, as pressing a key stops a held one.
+                    fingers.forEach { _, other -> stopRepeat(other) }
                 }
                 gestureFingers++
                 val index = event.actionIndex
@@ -389,6 +418,8 @@ class BrailleInputView(context: Context) : View(context) {
                     if (finger.tracing) {
                         trace(finger)
                         redraw = true
+                    } else {
+                        updateRepeat(finger)
                     }
                 }
                 if (redraw) invalidate()
@@ -425,9 +456,9 @@ class BrailleInputView(context: Context) : View(context) {
             trace(finger)
             return
         }
-        val dx = finger.position.x - finger.down.x
-        val dy = finger.position.y - finger.down.y
-        if (hypot(dx, dy) < swipeDistance()) {
+        // Its swipe was held, and reported while the finger stayed down.
+        if (finger.repeated) return
+        if (!slidFar(finger)) {
             when {
                 !finger.onMic -> listener?.onDotTouched(touchAt(finger.down))
                 // The button only works on its own, not as part of a several-finger touch.
@@ -435,17 +466,61 @@ class BrailleInputView(context: Context) : View(context) {
             }
             return
         }
-        val direction = when {
-            abs(dx) > abs(dy) * DOMINANT_AXIS -> if (dx > 0) Swipe.RIGHT else Swipe.LEFT
-            abs(dy) > abs(dx) * DOMINANT_AXIS -> if (dy > 0) Swipe.DOWN else Swipe.UP
-            else -> null
-        }
+        val direction = direction(finger)
         when {
             // A finger that slides during a several-finger touch is not a command on its own:
             // the fingers together may be a two-finger swipe, known when the last one lifts.
             multiFingerGesture -> gestureSwipes += direction
             direction != null -> listener?.onSwipe(direction)
         }
+    }
+
+    /** It moved far enough to be a swipe, not a tap. */
+    private fun slidFar(finger: Finger) = distance(finger.down, finger.position) >= swipeDistance()
+
+    /** Which way it slid, or null when it went neither clearly along nor clearly across. */
+    private fun direction(finger: Finger): Swipe? {
+        val dx = finger.position.x - finger.down.x
+        val dy = finger.position.y - finger.down.y
+        return when {
+            abs(dx) > abs(dy) * DOMINANT_AXIS -> if (dx > 0) Swipe.RIGHT else Swipe.LEFT
+            abs(dy) > abs(dx) * DOMINANT_AXIS -> if (dy > 0) Swipe.DOWN else Swipe.UP
+            else -> null
+        }
+    }
+
+    /**
+     * Follows a single finger to the end of a swipe in [repeatingSwipes]. Once it rests there for
+     * the hold time, the swipe is reported and then repeats, until the finger lifts or slides back.
+     */
+    private fun updateRepeat(finger: Finger) {
+        val direction = if (slidFar(finger)) direction(finger) else null
+        if (multiFingerGesture || direction == null || direction !in repeatingSwipes) {
+            stopRepeat(finger)
+            return
+        }
+        if (finger.repeating) return
+        // Not waiting yet, or still sliding: the wait starts again from here.
+        if (finger.repeat == null || distance(finger.rest, finger.position) > touchSlop) {
+            finger.repeat?.let(::removeCallbacks)
+            finger.rest.set(finger.position)
+            finger.repeat = Runnable { repeatSwipe(finger) }.also { postDelayed(it, holdTime) }
+        }
+    }
+
+    private fun repeatSwipe(finger: Finger) {
+        val direction = direction(finger) ?: return
+        finger.repeating = true
+        finger.repeated = true
+        listener?.onSwipeRepeat(direction)
+        // Unless the listener's answer already ended the touch.
+        finger.repeat?.let { postDelayed(it, REPEAT_INTERVAL_MILLIS) }
+    }
+
+    private fun stopRepeat(finger: Finger) {
+        finger.repeat?.let(::removeCallbacks)
+        finger.repeat = null
+        finger.repeating = false
     }
 
     /**
@@ -499,6 +574,7 @@ class BrailleInputView(context: Context) : View(context) {
         finger.longHold?.let(::removeCallbacks)
         finger.hold = null
         finger.longHold = null
+        stopRepeat(finger)
     }
 
     private fun clearFingers() {
@@ -610,6 +686,12 @@ class BrailleInputView(context: Context) : View(context) {
     companion object {
         /** How long a finger must rest without moving to open or close the options menu. */
         const val LONG_HOLD_MILLIS = 6_000L
+
+        /**
+         * How often a held swipe repeats. Longer than the 100 ms vibration of a character, so
+         * each repeat is felt apart from the next.
+         */
+        const val REPEAT_INTERVAL_MILLIS = 150L
 
         /** The shortest a keyboard that is not full screen gets: three rows of 60 dp. */
         const val MIN_HEIGHT_DP = 180f

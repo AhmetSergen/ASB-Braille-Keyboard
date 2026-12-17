@@ -76,6 +76,9 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     /** The options menu is being described aloud ([describeOptions]): the next touch stops it. */
     private var describingOptions = false
 
+    /** Swipe left is held down and has deleted quietly: "Deleted" is said once the finger lifts. */
+    private var heldDeleted = false
+
     override fun onCreate() {
         super.onCreate()
         settingsRepository = SettingsRepository(this)
@@ -93,6 +96,8 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
 
     override fun onCreateInputView(): View = BrailleInputView(this).also { view ->
         view.listener = this
+        // Swipe left held down goes on deleting, like a held Delete key.
+        view.repeatingSwipes = setOf(Swipe.LEFT)
         view.errorTolerance = settings.errorTolerance
         view.heightFraction = settings.heightFraction
         inputView = view
@@ -120,6 +125,7 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     override fun onFinishInputView(finishingInput: Boolean) {
         discardCell()
         stopDescribingOptions()
+        heldDeleted = false
         super.onFinishInputView(finishingInput)
     }
 
@@ -143,6 +149,11 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
     }
 
     override fun onAllFingersUp() {
+        if (heldDeleted) {
+            heldDeleted = false
+            speaker.newAction()
+            speaker.echo(R.string.speak_word_deleted)
+        }
         if (recognizer.isEmpty) return
         commitJob?.cancel()
         commitJob = scope.launch {
@@ -253,6 +264,17 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         updateStatus()
     }
 
+    /**
+     * Swipe left is held down: one more character goes each time, without a word, so speech does
+     * not stutter through every character. "Deleted" is said once, when the finger lifts.
+     */
+    override fun onSwipeRepeat(direction: Swipe) {
+        if (direction != Swipe.LEFT) return
+        speaker.newAction()
+        if (delete(quiet = true)) heldDeleted = true
+        updateStatus()
+    }
+
     override fun onTwoFingerSwipe(direction: Swipe) {
         // Only the two-finger swipe left has a job: it deletes a whole word.
         if (direction != Swipe.LEFT) return
@@ -284,31 +306,36 @@ class ASBKeyboard : InputMethodService(), BrailleInputView.Listener {
         return true
     }
 
-    private fun delete() {
-        if (cancelTyping()) return
-        val ic = currentInputConnection ?: return
+    /**
+     * Deletes the character before the cursor, or the selection. [quiet]: nothing is said, only
+     * felt. Returns whether text was deleted, not just the character being typed cancelled.
+     */
+    private fun delete(quiet: Boolean = false): Boolean {
+        if (cancelTyping()) return false
+        val ic = currentInputConnection ?: return false
         haptics.play(Haptics.Kind.COMMIT)
 
         if (!ic.getSelectedText(0).isNullOrEmpty()) {
             ic.commitText("", 1)
-            speaker.echo(R.string.speak_delete)
-            return
+            if (!quiet) speaker.echo(R.string.speak_delete)
+            return true
         }
         val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
         if (before.isEmpty()) {
             // Nothing we can see before the cursor: let the app handle a Delete key.
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
-            speaker.echo(R.string.speak_delete)
-            return
+            if (!quiet) speaker.echo(R.string.speak_delete)
+            return true
         }
         // Delete one whole character, even if it is made of two chars (emoji).
         val deleted = before.substring(before.offsetByCodePoints(before.length, -1))
         ic.deleteSurroundingTextInCodePoints(1, 0)
-        if (passwordField) {
-            speaker.echo(R.string.speak_delete)
-        } else {
-            speaker.echoTemplate(R.string.speak_deleted, speaker.describe(deleted))
+        when {
+            quiet -> Unit
+            passwordField -> speaker.echo(R.string.speak_delete)
+            else -> speaker.echoTemplate(R.string.speak_deleted, speaker.describe(deleted))
         }
+        return true
     }
 
     /**

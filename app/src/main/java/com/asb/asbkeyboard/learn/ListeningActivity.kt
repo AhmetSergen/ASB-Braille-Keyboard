@@ -297,6 +297,9 @@ private class ListeningSession(
         }
     }
 
+    // No swipe repeats here (the view's repeatingSwipes is left empty): left reveals the answer once.
+    override fun onSwipeRepeat(direction: Swipe) = Unit
+
     override fun onTwoFingerSwipe(direction: Swipe) = Unit
 
     /** The keyboard's options shortcut: here it says the instructions again. */
